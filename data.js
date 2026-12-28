@@ -15,6 +15,7 @@ const SITE_META = {
   englishSub: "LIFE IN FOUR COLORS · DISC",
   canonicalUrl: "https://tom77777tw-dotcom.github.io/4color/",
   developer: "Tom Chen",
+  contactEmail: "tom77777tw@gmail.com",
   year: "2026",
   copyrightLine: "© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）",
   privacyLine: "作答與計分在本機完成；除非你主動分享，否則不會送出。",

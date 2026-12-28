@@ -1600,8 +1600,16 @@ function renderLegalTab(tabKey) {
   });
 
   if (validTab === "about") {
+    const email = SITE_META.contactEmail;
     dialogBody.innerHTML =
       sec.paragraphs.map((p) => `<p>${p}</p>`).join("") +
+      `<div class="dialog-contact-box">
+        <div>
+          <strong>聯絡站長（${SITE_META.developer}）</strong>
+          <span>有任何建議、合作邀約或問題回報，歡迎來信：</span>
+        </div>
+        <a class="dialog-mail-link" href="mailto:${email}?subject=${encodeURIComponent("人生四色湯 4color 聯絡與建議")}">${email}</a>
+      </div>` +
       `<p><a class="dialog-privacy-link" href="privacy.html">閱讀完整獨立《隱私權與資料處理說明》→</a></p>`;
   } else {
     const ownerHtml = sec.owner ? `<div class="legal-owner-banner">${sec.owner}</div>` : "";
