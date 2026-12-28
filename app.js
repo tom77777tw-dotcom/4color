@@ -385,7 +385,14 @@ function renderHome({ updateHash = true } = {}) {
             在校園、婚姻、職場與熟齡生活裡，我們各自帶著不同的行動節奏與相處慣性。透過 12 道日常情境，看見你的四色能量比例與雙色風味組合，找到更自在的溝通與行動方式。
           </p>
 
-          <div class="hero-art" role="group" aria-label="點選預覽四色特質">
+          <figure class="hero-visual">
+            <picture>
+              <source srcset="assets/hero-main.webp" type="image/webp">
+              <img src="assets/hero-main.jpg" alt="四位分別代表熾紅主導型 D、暖金影響型 I、翠綠穩定型 S、靛藍謹慎型 C 的角色圍坐在一碗熱騰騰的四色湯旁" width="1024" height="682" fetchpriority="high" decoding="async">
+            </picture>
+          </figure>
+
+          <div class="hero-art" role="group" aria-label="點選角色對應的四色特質">
             ${KEYS.map((k) => {
               const t = TYPES[k];
               const isAct = state.previewType === k;

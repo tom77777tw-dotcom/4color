@@ -28,6 +28,8 @@
 ```text
 4color/
 ├── assets/
+│   ├── hero-main.webp       # 首頁主視覺（WebP 最佳化版，1024×682）
+│   ├── hero-main.jpg        # 首頁主視覺（JPEG 相容備援版，1024×682）
 │   ├── og-cover.png         # 1200×630 橫式社群預覽封面（OG / Twitter Card）
 │   ├── logo.png             # 512×512 高解析網站 Logo
 │   ├── logo-192.png         # 頁首／頁尾與分享卡用最佳化 Logo

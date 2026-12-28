@@ -365,27 +365,45 @@ code {
 
 .intro {
   font-size: 16.5px;
-  line-height: 1.8;
+  line-height: 1.75;
   color: var(--ink-soft);
-  max-width: 540px;
+  max-width: 560px;
+}
+
+.hero-visual {
+  margin: 22px 0 0;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #fdfbf7;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+}
+
+.hero-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1024 / 682;
+  object-fit: cover;
 }
 
 .hero-art {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 11px;
-  margin-top: 28px;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 .type-tile {
   position: relative;
-  min-height: 146px;
-  border-radius: 20px;
-  padding: 15px 13px 13px;
+  min-height: 82px;
+  border-radius: 16px;
+  padding: 11px 12px;
   text-align: left;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 6px;
   border: 1.5px solid transparent;
   overflow: hidden;
   min-width: 0;
@@ -397,7 +415,7 @@ code {
 .type-tile.C { background: var(--C-bg); color: var(--C-ink); }
 
 .type-tile:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-sm);
 }
 
@@ -408,22 +426,21 @@ code {
 
 .type-tile-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
 }
 
 .type-tile strong {
   font-family: var(--font-serif);
-  font-size: 40px;
+  font-size: 26px;
   font-weight: 800;
-  line-height: 0.95;
+  line-height: 1;
 }
 
 .type-dot {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  margin-top: 4px;
 }
 
 .type-tile.D .type-dot { background: var(--D-bar); }
@@ -434,15 +451,15 @@ code {
 .type-tile-name {
   display: block;
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.25;
 }
 
 .type-tile-color {
   display: block;
-  font-size: 13px;
+  font-size: 12.5px;
   opacity: 0.88;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .type-preview {
@@ -451,6 +468,13 @@ code {
   border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
+}
+
+@media (min-width: 901px) {
+  #beginForm {
+    position: sticky;
+    top: 96px;
+  }
 }
 
 .type-preview-badge {
@@ -2233,18 +2257,23 @@ dialog.info-dialog::backdrop {
     padding: 22px 16px 44px;
   }
 
+  .hero-visual {
+    margin-top: 18px;
+    border-radius: 20px;
+  }
+
   .hero-art {
     grid-template-columns: repeat(2, 1fr);
-    gap: 9px;
+    gap: 8px;
   }
 
   .type-tile {
-    min-height: 112px;
-    padding: 13px 12px;
+    min-height: 76px;
+    padding: 10px 11px;
   }
 
   .type-tile strong {
-    font-size: 34px;
+    font-size: 24px;
   }
 
   .panel {
@@ -2383,8 +2412,8 @@ dialog.info-dialog::backdrop {
   }
 
   .type-tile {
-    padding: 11px 10px;
-    min-height: 104px;
+    padding: 9px 10px;
+    min-height: 72px;
   }
 
   .score-row {
