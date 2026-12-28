@@ -1034,24 +1034,27 @@ function renderReport(preserveScroll = false, { updateHash = true, replaceHash =
 
       <section class="panel sharing">
         <div class="share-preview" style="--theme-bg:${type.color};--theme-ink:${type.ink}">
-          <div class="share-preview-head">
-            <img class="share-preview-logo" src="${getBrandLogoSrc()}" alt="" aria-hidden="true" width="34" height="34">
-            <div class="share-dots" aria-hidden="true">
-              <i style="background:var(--D-bar)"></i>
-              <i style="background:var(--I-bar)"></i>
-              <i style="background:var(--S-bar)"></i>
-              <i style="background:var(--C-bar)"></i>
+          <div class="share-preview-body">
+            <div class="share-preview-head">
+              <img class="share-preview-logo" src="${getBrandLogoSrc()}" alt="" aria-hidden="true" width="32" height="32">
+              <div class="share-dots" aria-hidden="true">
+                <i style="background:var(--D-bar)"></i>
+                <i style="background:var(--I-bar)"></i>
+                <i style="background:var(--S-bar)"></i>
+                <i style="background:var(--C-bar)"></i>
+              </div>
+            </div>
+            <div>
+              <small>${SITE_META.fullName}</small>
+              <b class="share-letter">${focus}</b>
+              <strong class="share-title">${type.title}</strong>
+            </div>
+            <div>
+              <span>${stage.name}｜生活指南</span>
+              <small class="share-traits">${type.traits.join(" · ")}</small>
             </div>
           </div>
-          <div>
-            <small>${SITE_META.fullName}</small>
-            <b class="share-letter">${focus}</b>
-            <strong class="share-title">${type.title}</strong>
-          </div>
-          <div>
-            <span>${stage.name}｜生活指南</span>
-            <small class="share-traits">${type.traits.join(" · ")}</small>
-          </div>
+          <div class="share-url-bar">${getSiteBaseUrl().replace(/^https?:\/\//, "").replace(/\/$/, "")}</div>
         </div>
 
         <div>
@@ -1393,7 +1396,7 @@ async function renderCardBlob(full) {
     ad.dont.forEach((t) => {
       dontHeight += measureWrappedHeight(measureCtx, t, 415, 25, 35, "500", font) + 16;
     });
-    H = Math.max(2180, 960 + Math.max(doHeight, dontHeight) + 190);
+    H = Math.max(2200, 960 + Math.max(doHeight, dontHeight) + 230);
   }
 
   cv.width = W;
@@ -1429,23 +1432,23 @@ async function renderCardBlob(full) {
   ctx.fillStyle = "#F8F6F0";
   ctx.fillRect(0, 0, W, H);
 
-  const heroH = full ? 450 : 488;
-  drawRoundedRect(ctx, 48, 48, W - 96, heroH, 34, type.color);
+  const heroH = full ? 450 : 468;
+  drawRoundedRect(ctx, 48, 44, W - 96, heroH, 34, type.color);
 
   if (brandImg) {
-    ctx.drawImage(brandImg, 82, 74, 62, 62);
-    drawText(`${SITE_META.fullName}  /  LIFE IN FOUR COLORS`, 160, 114, 24, "800", type.ink);
+    ctx.drawImage(brandImg, 82, 70, 62, 62);
+    drawText(`${SITE_META.fullName}  /  LIFE IN FOUR COLORS`, 160, 110, 24, "800", type.ink);
   } else {
     KEYS.forEach((k, idx) => {
-      drawRoundedRect(ctx, 84 + idx * 30, 84, 22, 22, 6, TYPES[k].bar);
+      drawRoundedRect(ctx, 84 + idx * 30, 80, 22, 22, 6, TYPES[k].bar);
     });
-    drawText(`${SITE_META.fullName}  /  LIFE IN FOUR COLORS`, 216, 103, 24, "800", type.ink);
+    drawText(`${SITE_META.fullName}  /  LIFE IN FOUR COLORS`, 216, 99, 24, "800", type.ink);
   }
 
   ctx.save();
   ctx.font = `900 280px ${serif}`;
   ctx.fillStyle = "rgba(255,255,255,0.45)";
-  ctx.fillText(focus, 760, full ? 450 : 485);
+  ctx.fillText(focus, 760, full ? 446 : 464);
   ctx.restore();
 
   const rawName = state.isSharedView ? state.sharedName.trim() : state.name.trim();
@@ -1455,18 +1458,18 @@ async function renderCardBlob(full) {
       ? `最高分並列 ${top.join(" / ")}`
       : "我的主要行為傾向";
 
-  drawText(subtitle, 84, 178, 30, "700", type.ink);
-  drawText(`${focus}  ${type.name}（${type.colorName}）`, 84, 258, full ? 58 : 66, "900", type.ink, serif);
-  drawText(type.title, 84, full ? 330 : 348, full ? 54 : 60, "800", "#1A2422", serif);
-  drawText(`${type.traits.join("  ·  ")}  ｜  ${blend.name.split("｜")[1] || blend.name}`, 84, full ? 402 : 428, 26, "700", type.ink);
+  drawText(subtitle, 84, 172, 30, "700", type.ink);
+  drawText(`${focus}  ${type.name}（${type.colorName}）`, 84, 250, full ? 58 : 64, "900", type.ink, serif);
+  drawText(type.title, 84, full ? 322 : 336, full ? 54 : 58, "800", "#1A2422", serif);
+  drawText(`${type.traits.join("  ·  ")}  ｜  ${blend.name.split("｜")[1] || blend.name}`, 84, full ? 394 : 414, 26, "700", type.ink);
 
-  let y = 48 + heroH + 54;
+  let y = 44 + heroH + 52;
   drawText("四色能量分布", 64, y, 32, "800", "#1A2422", serif);
-  y += 30;
+  y += 28;
 
   KEYS.forEach((k, idx) => {
     const colX = 64 + (idx % 2) * 486;
-    const rowY = y + Math.floor(idx / 2) * 64;
+    const rowY = y + Math.floor(idx / 2) * 62;
     drawText(`${k} ${TYPES[k].name}`, colX, rowY + 30, 24, "700", "#1A2422");
     drawRoundedRect(ctx, colX + 148, rowY + 10, 224, 22, 11, "#E5E0D4");
     if (scores[k] > 0) {
@@ -1475,9 +1478,9 @@ async function renderCardBlob(full) {
     drawText(`${Math.round((scores[k] / QUESTIONS.length) * 100)}%`, colX + 388, rowY + 30, 24, "800", "#2E3D39");
   });
 
-  y += 164;
+  y += 158;
   drawText(`${stage.name}｜生活指南`, 64, y, 36, "800", "#155546", serif);
-  y += 46;
+  y += 44;
 
   if (full) {
     const cols = [
@@ -1494,26 +1497,39 @@ async function renderCardBlob(full) {
       });
     });
   } else {
-    y = drawWrapped(type.desc, 64, y, 952, 26, 38, "500", "#2E3D39") + 18;
-    drawRoundedRect(ctx, 64, y - 8, 952, 110, 20, "#FFFFFF");
+    y = drawWrapped(type.desc, 64, y, 952, 26, 37, "500", "#2E3D39") + 16;
+    drawRoundedRect(ctx, 64, y - 8, 952, 108, 20, "#FFFFFF");
     drawText("今天可以試試看", 92, y + 30, 24, "800", "#155546");
-    drawWrapped(ad.do[0], 92, y + 70, 896, 25, 35, "600", "#1A2422");
-    y += 126;
-    drawRoundedRect(ctx, 64, y - 8, 952, 110, 20, "#FFFFFF");
+    drawWrapped(ad.do[0], 92, y + 68, 896, 25, 34, "600", "#1A2422");
+    y += 124;
+    drawRoundedRect(ctx, 64, y - 8, 952, 108, 20, "#FFFFFF");
     drawText("提醒自己避開的盲點", 92, y + 30, 24, "800", "#B54132");
-    drawWrapped(ad.dont[0], 92, y + 70, 896, 25, 35, "600", "#1A2422");
+    drawWrapped(ad.dont[0], 92, y + 68, 896, 25, 34, "600", "#1A2422");
   }
 
+  // Footer copyright & disclaimer above the bottom URL strip
   ctx.strokeStyle = "#DCD6C8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(64, H - 122);
-  ctx.lineTo(W - 64, H - 122);
+  ctx.moveTo(64, H - 140);
+  ctx.lineTo(W - 64, H - 140);
   ctx.stroke();
 
-  drawText(`${SITE_META.copyrightLine}`, 64, H - 80, 22, "700", "#2E3D39");
-  drawText(`線上測驗：${getSiteBaseUrl()}`, 64, H - 48, 20, "700", "#155546");
-  drawText(`免責聲明：${SITE_META.shortDisclaimer}`, 64, H - 18, 19, "500", "#4F615B");
+  drawText(SITE_META.copyrightLine, 64, H - 104, 21, "700", "#2E3D39");
+  drawText(`免責聲明：${SITE_META.shortDisclaimer}`, 64, H - 74, 19, "500", "#4F615B");
+
+  // Full-width bottom website URL bar
+  const barH = 56;
+  ctx.fillStyle = "#155546";
+  ctx.fillRect(0, H - barH, W, barH);
+  const urlLabel = `線上免費測驗：${getSiteBaseUrl()}`;
+  ctx.save();
+  ctx.font = `700 23px ${font}`;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(urlLabel, W / 2, H - barH / 2);
+  ctx.restore();
 
   return new Promise((resolve, reject) => {
     cv.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Unable to render"))), "image/png");

@@ -1590,13 +1590,20 @@ code {
   color: var(--theme-ink);
   aspect-ratio: 4 / 5;
   border-radius: 18px;
-  padding: 16px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
   border: 1px solid rgba(26, 36, 34, 0.08);
   overflow: hidden;
+}
+
+.share-preview-body {
+  flex: 1;
+  padding: 14px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
 }
 
 .share-preview-head {
@@ -1607,8 +1614,8 @@ code {
 }
 
 .share-preview-logo {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   display: block;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(26, 36, 34, 0.14));
@@ -1628,39 +1635,52 @@ code {
 .share-preview b.share-letter {
   display: block;
   font-family: var(--font-serif);
-  font-size: 36px;
+  font-size: 32px;
   font-weight: 900;
   line-height: 1;
-  margin-top: 4px;
+  margin-top: 3px;
 }
 
 .share-preview strong.share-title {
   display: block;
   font-family: var(--font-serif);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 800;
-  line-height: 1.25;
-  margin-top: 4px;
+  line-height: 1.22;
+  margin-top: 3px;
   white-space: nowrap;
 }
 
 .share-preview small {
   display: block;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .share-preview small.share-traits {
-  font-size: 11px;
-  margin-top: 3px;
+  font-size: 10.5px;
+  margin-top: 2px;
 }
 
 .share-preview span {
   display: block;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
+}
+
+.share-url-bar {
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-align: center;
+  padding: 6px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sharing h2 {
