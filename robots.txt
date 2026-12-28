@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tom77777tw-dotcom.github.io/4color/sitemap.xml

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>隱私權與資料處理說明｜人生四色湯 4color</title>
+  <meta name="description" content="人生四色湯 4color 隱私權政策與資料處理說明：作答與計分在本機完成，說明 sessionStorage 暫存、分享連結、第三方分享及清除本機紀錄方式。">
+  <meta name="author" content="Tom Chen">
+  <meta name="copyright" content="Copyright © 2026 Tom Chen. All Rights Reserved.">
+  <link rel="canonical" href="https://tom77777tw-dotcom.github.io/4color/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tom77777tw-dotcom.github.io/4color/privacy.html">
+  <meta property="og:title" content="隱私權與資料處理說明｜人生四色湯 4color">
+  <meta property="og:description" content="作答與計分在本機瀏覽器完成；除非你主動使用分享功能，否則不會送出任何個人資料。">
+  <meta property="og:image" content="https://tom77777tw-dotcom.github.io/4color/assets/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="head">
+      <a class="brand" href="./" aria-label="返回人生四色湯 4color 首頁">
+        <span class="brandmark">
+          <img class="brand-logo" src="assets/logo-192.png" alt="人生四色湯 4color 標誌" width="46" height="46">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">人生四色湯 <span class="brand-code">4color</span></span>
+          <span class="brand-sub">LIFE IN FOUR COLORS · DISC</span>
+        </span>
+      </a>
+      <nav class="head-nav" aria-label="頁首導覽">
+        <a class="quiet" href="./">← 返回測驗首頁</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap static-page fade-in">
+    <article class="panel static-doc">
+      <div class="eyebrow">PRIVACY &amp; DATA POLICY</div>
+      <h1>隱私權與資料處理說明</h1>
+      <p class="static-lead">
+        「人生四色湯 4color」重視你的個人隱私。本頁以透明、白話的方式說明本網站如何處理你的填寫內容、本機暫存、主動分享行為與清除方式。
+      </p>
+
+      <section class="doc-section">
+        <h2>一、本機運算原則</h2>
+        <p>
+          本網站為純前端靜態網頁。你在測驗中輸入的名稱（選填）、性別（選填）、人生階段、12 題作答與本週微行動勾選清單，<strong>作答與計分皆於你的裝置瀏覽器本機完成；除非你主動使用分享功能，否則本網站不會將這些資料送出。</strong>
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>二、瀏覽器暫存（sessionStorage）說明</h2>
+        <p>
+          為避免測驗中途誤按重新整理或切換頁面導致進度遺失，本網站會將你當下的測驗狀態暫存於瀏覽器的 <code>sessionStorage</code>（僅限目前分頁有效，關閉分頁即自動失效）。我們不使用跨站追蹤 Cookie，亦未串接廣告追蹤碼或第三方行為分析工具。
+        </p>
+        <div class="doc-action-box">
+          <div>
+            <strong>隨時一鍵清除本機暫存</strong>
+            <p>點擊右側按鈕，可立即刪除本分頁內暫存的姓名、作答紀錄與勾選清單。</p>
+          </div>
+          <button type="button" class="quiet" id="privacyClearBtn">立即清除本機暫存紀錄</button>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <h2>三、主動分享與專屬結果連結</h2>
+        <p>
+          當你主動點擊「複製結果連結」、「LINE 文字分享」、「分享結果卡」或下載圖卡／文字檔時：
+        </p>
+        <ul class="doc-list">
+          <li><strong>專屬結果連結（URL Hash）</strong>：僅包含四色分布分數與所選階段參數（例如 <code>#result?s=work&amp;sc=3-3-2-4&amp;f=C</code>）。預設<strong>不會</strong>包含你的名稱；僅在你主動勾選「分享時顯示我的名稱」後，才會把名稱附加進分享文字、圖卡或連結。</li>
+          <li><strong>第三方社群平台</strong>：若你選擇透過 LINE、Instagram、Facebook 或系統原生分享選單傳送內容，後續資料處理將依該第三方平台之隱私權政策為準。</li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>四、靜態網站託管紀錄</h2>
+        <p>
+          本網站託管於 GitHub Pages 靜態網頁服務。當你瀏覽任何公開網頁時，託管服務商（GitHub）可能會依其基礎設施安全機制記錄標準網路連線資訊（如 IP 位址與瀏覽器類型），詳情請參閱 GitHub 官方隱私聲明。開發者本人無法亦不會蒐集你的測驗作答內容。
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>五、版權與免責聲明</h2>
+        <p>
+          <strong>版權宣告：</strong>© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）。歡迎個人非商業分享測驗結果並保留署名；未經書面同意禁止重製、改作或用於營利服務。
+        </p>
+        <p>
+          <strong>免責聲明：</strong>本測驗為自編自我探索工具，非標準化心理計量測驗或醫療／臨床診斷，請勿作為招募、升學、婚姻或重大決策之唯一依據。若面臨嚴重情緒危機或人身安全威脅，請優先聯繫台灣 1925 安心專線、113 保護專線或 110 / 119 緊急協助。
+        </p>
+      </section>
+
+      <div class="static-actions">
+        <a class="primary" href="./">返回「人生四色湯 4color」開始測驗</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand-row">
+          <img class="footer-logo" src="assets/logo-192.png" alt="" aria-hidden="true" width="38" height="38">
+          <div class="footer-brand">
+            <strong>人生四色湯 4color｜DISC 生活行為探索指南</strong>
+            <span>作答與計分在本機完成；除非你主動分享，否則不會送出。</span>
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="./">返回首頁</a>
+          <a href="privacy.html" aria-current="page">隱私權政策</a>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span class="footer-copyright">© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）</span>
+        <span>免責聲明：本網站為自編自我探索工具，非標準化心理測驗或醫療／臨床診斷，不應作為重大決策之唯一依據。</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+    const STORAGE_KEY = "fourcolor_soup_session_v2";
+    const btn = document.querySelector("#privacyClearBtn");
+    const toastEl = document.querySelector("#toast");
+    let timer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(timer);
+      timer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+    btn.onclick = () => {
+      try {
+        const existed = sessionStorage.getItem(STORAGE_KEY) !== null;
+        sessionStorage.removeItem(STORAGE_KEY);
+        showToast(existed ? "已清除本機暫存的姓名、作答與練習清單" : "目前沒有任何本機暫存紀錄");
+      } catch {
+        showToast("目前瀏覽器未啟用本機暫存，無需清除");
+      }
+    };
+  </script>
+</body>
+</html>

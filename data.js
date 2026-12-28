@@ -12,12 +12,14 @@ const SITE_META = {
   brandEn: "4color",
   fullName: "人生四色湯 4color",
   tagline: "DISC 生活行為探索指南",
-  englishSub: "4COLOR · DISC LIFE COMPASS",
+  englishSub: "LIFE IN FOUR COLORS · DISC",
+  canonicalUrl: "https://tom77777tw-dotcom.github.io/4color/",
   developer: "Tom Chen",
   year: "2026",
   copyrightLine: "© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）",
+  privacyLine: "作答與計分在本機完成；除非你主動分享，否則不會送出。",
   shortDisclaimer: "本測驗為自編自我探索工具，非標準化心理測驗或醫療／臨床診斷。",
-  version: "v2.0 Expert Edition"
+  version: "v2.1 Expert Edition"
 };
 
 const TYPES = {
@@ -652,7 +654,7 @@ const LEGAL_SECTIONS = {
     paragraphs: [
       "「人生四色湯 4color」以 DISC 行為風格概念為靈感，將人們日常面對挑戰、互動、節奏與規則的四種偏好，化為「熾紅 D（主導）、暖金 I（影響）、翠綠 S（穩定）、靛藍 C（謹慎）」四種風味。",
       "每個人都同時擁有這四種顏色，只是比例不同，也會隨著年齡、角色與環境而調整。本測驗採自編 12 道生活情境題，依你的直覺選答呈現當下的四色比例與對應的校園、婚姻、職場、熟齡生活指南。",
-      "隱私設計：性別欄位僅供報告呈現，完全不參與計分。所有作答、名稱與勾選清單皆僅於你的瀏覽器本機運算（並可選擇暫存於當前分頁工作階段以防誤重整），不會傳送至任何遠端伺服器。"
+      "隱私設計：名稱與性別皆為選填，性別完全不參與計分。作答與計分在本機瀏覽器完成（並暫存於目前分頁的 sessionStorage 以防誤重整）；除非你主動使用分享功能，否則不會送出任何資料。你可隨時透過頁尾「清除本機暫存紀錄」一鍵移除。"
     ]
   },
   copyright: {

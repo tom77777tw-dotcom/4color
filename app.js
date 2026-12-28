@@ -1,5 +1,5 @@
 /**
- * 人生四色湯 4color｜互動應用與報告輸出引擎
+ * 人生四色湯 4color｜互動應用、Hash 路由與報告輸出引擎
  * Copyright © 2026 Tom Chen. All Rights Reserved.
  * 版權所有 開發者 Tom Chen
  */
@@ -9,6 +9,7 @@ const app = document.querySelector("#app");
 const KEYS = ["D", "I", "S", "C"];
 const OPTION_LABELS = ["A", "B", "C", "D"];
 const STORAGE_KEY = "fourcolor_soup_session_v2";
+const DEFAULT_DISPLAY_NAME = "探索者";
 
 // 固定但每題打散的選項排列，避免位置偏差
 const ORDERS = [
@@ -37,30 +38,38 @@ const state = {
   page: "home",
   name: "",
   gender: "不透露",
-  stage: "work",
+  stage: null, // 不預設階段，避免未選就直接進測驗
   answers: [],
   step: 0,
   shareName: false,
   focusStyle: null,
   previewType: "D",
   autoAdvance: false,
-  checkedActions: {}
+  checkedActions: {},
+  sharedScores: null, // 若從分享連結進入，保存四色分數
+  sharedName: "",
+  isSharedView: false
 };
 
-// 安全讀寫當前工作階段（純本機，不外傳）
+/* =========================================================
+   Session Storage & Local Data Helpers
+   ========================================================= */
 function saveSession() {
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-      name: state.name,
-      gender: state.gender,
-      stage: state.stage,
-      answers: state.answers,
-      step: state.step,
-      shareName: state.shareName,
-      focusStyle: state.focusStyle,
-      autoAdvance: state.autoAdvance,
-      checkedActions: state.checkedActions
-    }));
+    sessionStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        name: state.name,
+        gender: state.gender,
+        stage: state.stage,
+        answers: state.answers,
+        step: state.step,
+        shareName: state.shareName,
+        focusStyle: state.focusStyle,
+        autoAdvance: state.autoAdvance,
+        checkedActions: state.checkedActions
+      })
+    );
   } catch {
     // 若受限環境無法寫入 sessionStorage，靜默略過
   }
@@ -87,12 +96,44 @@ function loadSession() {
   }
 }
 
-function clearSession() {
+function clearSessionStorage() {
   try {
     sessionStorage.removeItem(STORAGE_KEY);
   } catch {
     // 忽略
   }
+}
+
+function hasAnyLocalData() {
+  try {
+    if (sessionStorage.getItem(STORAGE_KEY) !== null) return true;
+  } catch {
+    // 忽略
+  }
+  return Boolean(
+    state.name.trim() ||
+    state.gender !== "不透露" ||
+    state.stage !== null ||
+    state.answers.some(Boolean) ||
+    Object.keys(state.checkedActions).length > 0
+  );
+}
+
+function resetAllLocalState() {
+  Object.assign(state, {
+    name: "",
+    gender: "不透露",
+    stage: null,
+    answers: [],
+    step: 0,
+    shareName: false,
+    focusStyle: null,
+    checkedActions: {},
+    sharedScores: null,
+    sharedName: "",
+    isSharedView: false
+  });
+  clearSessionStorage();
 }
 
 const esc = (x) =>
@@ -103,6 +144,13 @@ const esc = (x) =>
     '"': "&quot;",
     "'": "&#39;"
   }[c]));
+
+function getDisplayName() {
+  if (state.isSharedView) {
+    return state.sharedName.trim() || DEFAULT_DISPLAY_NAME;
+  }
+  return state.name.trim() || DEFAULT_DISPLAY_NAME;
+}
 
 let toastTimer = null;
 function toast(msg) {
@@ -116,6 +164,147 @@ function toast(msg) {
 
 function scrollTop() {
   window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+/* =========================================================
+   Hash Routing & Shareable Result URLs
+   ========================================================= */
+let suppressHashSync = false;
+
+function getSiteBaseUrl() {
+  try {
+    const { protocol, hostname, origin, pathname } = window.location;
+    const isRealWeb =
+      (protocol === "https:" || protocol === "http:") &&
+      hostname &&
+      hostname !== "localhost" &&
+      hostname !== "127.0.0.1";
+    if (isRealWeb) {
+      return origin + pathname.replace(/index\.html$/, "");
+    }
+  } catch {
+    // 靜默回退至正式站網址
+  }
+  return SITE_META.canonicalUrl;
+}
+
+function buildResultHash(scores, stageKey, focusKey, includeName = false) {
+  const safeStage = STAGES[stageKey] ? stageKey : "work";
+  const sc = KEYS.map((k) => Math.max(0, Math.min(QUESTIONS.length, Number(scores[k]) || 0))).join("-");
+  const params = new URLSearchParams();
+  params.set("s", safeStage);
+  params.set("sc", sc);
+  if (TYPES[focusKey]) params.set("f", focusKey);
+  if (includeName) {
+    const rawName = state.isSharedView ? state.sharedName.trim() : state.name.trim();
+    if (rawName) params.set("n", rawName.slice(0, 24));
+  }
+  return `#result?${params.toString()}`;
+}
+
+function buildShareResultUrl() {
+  const res = getResult();
+  const hash = buildResultHash(res.scores, state.stage || "work", res.focus, state.shareName);
+  return `${getSiteBaseUrl()}${hash}`;
+}
+
+function setRouteHash(targetHash, { replace = false } = {}) {
+  if (suppressHashSync) return;
+  try {
+    if (window.location.hash === targetHash) return;
+    if (replace && typeof history.replaceState === "function") {
+      history.replaceState(null, "", targetHash);
+    } else if (typeof history.pushState === "function") {
+      history.pushState(null, "", targetHash);
+    } else {
+      window.location.hash = targetHash;
+    }
+  } catch {
+    // 沙盒 iframe（如 about:srcdoc）不允許 pushState 時靜默略過
+  }
+}
+
+function parseSharedResultHash(hashStr) {
+  const qIndex = hashStr.indexOf("?");
+  if (qIndex === -1) return null;
+  const params = new URLSearchParams(hashStr.slice(qIndex + 1));
+  const scRaw = params.get("sc");
+  if (!scRaw) return null;
+  const parts = scRaw.split("-").map((v) => Number(v));
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > QUESTIONS.length)) {
+    return null;
+  }
+  const sum = parts.reduce((acc, n) => acc + n, 0);
+  if (sum !== QUESTIONS.length) return null;
+
+  const scores = { D: parts[0], I: parts[1], S: parts[2], C: parts[3] };
+  const stage = STAGES[params.get("s")] ? params.get("s") : "work";
+  const focus = TYPES[params.get("f")] ? params.get("f") : null;
+  const name = (params.get("n") || "").slice(0, 24);
+  return { scores, stage, focus, name };
+}
+
+function handleRouteFromHash() {
+  const rawHash = window.location.hash || "#home";
+  suppressHashSync = true;
+  try {
+    if (rawHash.startsWith("#quiz/")) {
+      const qNum = Number(rawHash.slice(6));
+      if (!state.stage) {
+        renderHome({ updateHash: false });
+        setRouteHash("#home", { replace: true });
+        return;
+      }
+      if (Number.isInteger(qNum) && qNum >= 1 && qNum <= QUESTIONS.length) {
+        const answeredLen = state.answers.filter(Boolean).length;
+        const maxAllowed = Math.min(QUESTIONS.length - 1, answeredLen);
+        state.step = Math.min(qNum - 1, maxAllowed);
+        state.isSharedView = false;
+        renderQuiz({ updateHash: false });
+        return;
+      }
+    }
+
+    if (rawHash.startsWith("#result")) {
+      const hasLocalComplete = state.answers.filter(Boolean).length === QUESTIONS.length;
+      const parsed = parseSharedResultHash(rawHash);
+      if (parsed) {
+        const localScores = hasLocalComplete
+          ? Object.fromEntries(KEYS.map((k) => [k, state.answers.filter((a) => a === k).length]))
+          : null;
+        const matchesLocal =
+          localScores && KEYS.every((k) => localScores[k] === parsed.scores[k]);
+
+        if (matchesLocal) {
+          state.isSharedView = false;
+          state.sharedScores = null;
+          state.stage = parsed.stage;
+          state.focusStyle = parsed.focus;
+        } else {
+          state.isSharedView = true;
+          state.sharedScores = parsed.scores;
+          state.sharedName = parsed.name;
+          state.stage = parsed.stage;
+          state.focusStyle = parsed.focus;
+        }
+        renderReport(false, { updateHash: false });
+        return;
+      }
+      if (hasLocalComplete) {
+        state.isSharedView = false;
+        state.sharedScores = null;
+        if (!state.stage) state.stage = "work";
+        renderReport(false, { updateHash: false });
+        return;
+      }
+    }
+
+    state.isSharedView = false;
+    state.sharedScores = null;
+    renderHome({ updateHash: false });
+  } finally {
+    suppressHashSync = false;
+  }
 }
 
 /* =========================================================
@@ -134,15 +323,21 @@ function renderTypePreviewHtml(key) {
   `;
 }
 
-function renderHome() {
+function renderHome({ updateHash = true } = {}) {
+  clearTimeout(autoAdvanceTimer);
   state.page = "home";
+  state.isSharedView = false;
+  state.sharedScores = null;
+  if (updateHash) setRouteHash("#home");
+
   const answeredCount = state.answers.filter(Boolean).length;
-  const hasCompleted = answeredCount === QUESTIONS.length && state.name.trim().length > 0;
-  const hasDraft = answeredCount > 0 && answeredCount < QUESTIONS.length && state.name.trim().length > 0;
+  const hasCompleted = answeredCount === QUESTIONS.length && Boolean(state.stage);
+  const hasDraft = answeredCount > 0 && answeredCount < QUESTIONS.length && Boolean(state.stage);
+  const displayName = esc(state.name.trim() || DEFAULT_DISPLAY_NAME);
 
   const draftBanner = hasCompleted
     ? `<div class="draft-banner">
-        <div><strong>偵測到剛完成的探索報告</strong>${esc(state.name)}・可直接返回查看結果</div>
+        <div><strong>偵測到剛完成的探索報告</strong>${displayName}・可直接返回查看結果</div>
         <div class="draft-actions">
           <button type="button" class="btn-sm solid" id="resumeReportBtn">查看報告</button>
           <button type="button" class="btn-sm ghost" id="clearDraftBtn">清除</button>
@@ -214,27 +409,28 @@ function renderHome() {
             <span>12 道生活情境題</span>
             <span>約 3 分鐘完成</span>
             <span>雙色風味＋四階段指南</span>
-            <span>支援圖卡與 PDF 匯出</span>
+            <span>支援圖卡與列印／另存 PDF</span>
           </div>
         </section>
 
         <form class="panel" id="beginForm" novalidate>
           ${draftBanner}
           <h2>開始你的四色探索</h2>
-          <p class="hint">選擇最貼近你目前生活重心的人生階段，測驗後仍可隨時切換閱讀全部四個階段。</p>
+          <p class="hint">名稱可留空直接開始；選擇目前最貼近你生活重心的人生階段，測驗後仍可自由切換全部四個階段。</p>
 
-          <label class="field" for="nameInput">你的名稱 <span class="label-optional">可使用暱稱，僅用於報告呈現</span></label>
-          <input class="input" id="nameInput" maxlength="24" placeholder="例如：小湯、Alex" value="${esc(state.name)}" autocomplete="off" required>
+          <label class="field" for="nameInput">你的名稱 <span class="label-optional">選填，留空將以「探索者」呈現</span></label>
+          <input class="input" id="nameInput" maxlength="24" placeholder="選填，例如：小湯、Alex" value="${esc(state.name)}" autocomplete="off">
 
           <div class="field">性別 <span class="label-optional">選填，完全不影響計分</span></div>
           <div class="gender-options" role="group" aria-label="性別選項">
             ${genderButtons}
           </div>
 
-          <div class="field">想優先探索的人生階段</div>
-          <div class="stage-grid" role="group" aria-label="人生階段選項">
+          <div class="field" id="stageFieldLabel">想優先探索的人生階段 <span class="label-required">（請擇一）</span></div>
+          <div class="stage-grid" id="stageGrid" role="group" aria-labelledby="stageFieldLabel">
             ${stageButtons}
           </div>
+          <div class="form-error" id="formError" role="alert" aria-live="assertive"></div>
 
           <button class="primary wide" type="submit">
             開始 12 題情境測驗
@@ -242,8 +438,8 @@ function renderHome() {
           </button>
 
           <p class="privacy">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            無需註冊或登入，所有運算皆於你的瀏覽器本機完成
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>${SITE_META.privacyLine} <a href="privacy.html">隱私權說明</a></span>
           </p>
         </form>
       </div>
@@ -262,7 +458,7 @@ function renderHome() {
         <article>
           <span class="how-num">STEP 03</span>
           <h3>挑出本週微行動並分享</h3>
-          <p>在 10 個建議中勾選本週想練習的行動，一鍵下載高解析 IG 結果卡、完整海報或文字報告。</p>
+          <p>在 10 個建議中勾選本週想練習的行動，一鍵複製專屬結果連結或下載 1080×1350 高解析圖卡。</p>
         </article>
       </section>
     </div>
@@ -302,18 +498,18 @@ function renderHome() {
   const clearDraftBtn = document.querySelector("#clearDraftBtn");
   if (clearDraftBtn) {
     clearDraftBtn.onclick = () => {
-      state.answers = [];
-      state.step = 0;
-      state.focusStyle = null;
-      state.checkedActions = {};
-      clearSession();
-      renderHome();
-      toast("已清除暫存進度");
+      resetAllLocalState();
+      renderHome({ updateHash: false });
+      setRouteHash("#home", { replace: true });
+      toast("已清除本機暫存紀錄");
     };
   }
 
   // Form bindings
   const nameInput = document.querySelector("#nameInput");
+  const formError = document.querySelector("#formError");
+  const stageGrid = document.querySelector("#stageGrid");
+
   nameInput.addEventListener("input", (e) => {
     state.name = e.target.value;
     saveSession();
@@ -339,6 +535,8 @@ function renderHome() {
         x.classList.toggle("selected", sel);
         x.setAttribute("aria-pressed", String(sel));
       });
+      formError.textContent = "";
+      stageGrid.classList.remove("has-error");
       saveSession();
     };
   });
@@ -346,16 +544,22 @@ function renderHome() {
   document.querySelector("#beginForm").onsubmit = (e) => {
     e.preventDefault();
     state.name = state.name.trim();
-    if (!state.name) {
-      toast("請先輸入你的名稱或暱稱");
-      nameInput.focus();
+    if (!state.stage || !STAGES[state.stage]) {
+      formError.textContent = "請先選擇一個想優先探索的人生階段，再開始測驗。";
+      stageGrid.classList.add("has-error");
+      const firstStageBtn = stageGrid.querySelector("[data-stage]");
+      if (firstStageBtn) firstStageBtn.focus();
       return;
     }
+    formError.textContent = "";
+    stageGrid.classList.remove("has-error");
     state.answers = [];
     state.step = 0;
     state.focusStyle = null;
     state.shareName = false;
     state.checkedActions = {};
+    state.isSharedView = false;
+    state.sharedScores = null;
     saveSession();
     renderQuiz();
     scrollTop();
@@ -367,10 +571,17 @@ function renderHome() {
    ========================================================= */
 let autoAdvanceTimer = null;
 
-function renderQuiz() {
+function renderQuiz({ updateHash = true } = {}) {
   clearTimeout(autoAdvanceTimer);
   state.page = "quiz";
+  if (!state.stage || !STAGES[state.stage]) {
+    renderHome();
+    return;
+  }
+
   const i = state.step;
+  if (updateHash) setRouteHash(`#quiz/${i + 1}`);
+
   const q = QUESTIONS[i];
   const selected = state.answers[i];
   const stage = STAGES[state.stage];
@@ -509,6 +720,8 @@ function advanceQuiz() {
     scrollTop();
   } else {
     state.focusStyle = null;
+    state.isSharedView = false;
+    state.sharedScores = null;
     saveSession();
     renderReport();
     scrollTop();
@@ -519,7 +732,9 @@ function advanceQuiz() {
    Result Calculation & Radar Chart
    ========================================================= */
 function getResult() {
-  const scores = Object.fromEntries(KEYS.map((k) => [k, state.answers.filter((a) => a === k).length]));
+  const scores = state.isSharedView && state.sharedScores
+    ? { ...state.sharedScores }
+    : Object.fromEntries(KEYS.map((k) => [k, state.answers.filter((a) => a === k).length]));
   const max = Math.max(...Object.values(scores));
   const top = KEYS.filter((k) => scores[k] === max);
   const focus = top.includes(state.focusStyle) ? state.focusStyle : top[0];
@@ -558,7 +773,6 @@ function buildRadarSvg(scores) {
   const cx = 74;
   const cy = 74;
   const rMax = 48;
-  // Normalize against max possible meaningful spread (at least 6 so moderate scores fill nicely)
   const scaleMax = Math.max(6, ...Object.values(scores));
   const axes = [
     { key: "D", angle: -Math.PI / 2, labelX: cx, labelY: 14 },
@@ -567,12 +781,14 @@ function buildRadarSvg(scores) {
     { key: "C", angle: Math.PI, labelX: 12, labelY: cy + 5 }
   ];
 
-  const rings = [0.33, 0.66, 1].map((ratio) => {
-    const pts = axes
-      .map((a) => `${(cx + Math.cos(a.angle) * rMax * ratio).toFixed(1)},${(cy + Math.sin(a.angle) * rMax * ratio).toFixed(1)}`)
-      .join(" ");
-    return `<polygon points="${pts}" fill="none" stroke="#E0DACD" stroke-width="1"/>`;
-  }).join("");
+  const rings = [0.33, 0.66, 1]
+    .map((ratio) => {
+      const pts = axes
+        .map((a) => `${(cx + Math.cos(a.angle) * rMax * ratio).toFixed(1)},${(cy + Math.sin(a.angle) * rMax * ratio).toFixed(1)}`)
+        .join(" ");
+      return `<polygon points="${pts}" fill="none" stroke="#DFD9CB" stroke-width="1"/>`;
+    })
+    .join("");
 
   const spokes = axes
     .map((a) => `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a.angle) * rMax).toFixed(1)}" y2="${(cy + Math.sin(a.angle) * rMax).toFixed(1)}" stroke="#E6E1D6" stroke-width="1"/>`)
@@ -588,22 +804,18 @@ function buildRadarSvg(scores) {
   });
 
   const polyPts = dataPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-
   const dots = dataPoints
     .map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="${TYPES[p.key].bar}" stroke="#FFFFFF" stroke-width="1.6"/>`)
     .join("");
-
   const labels = axes
-    .map(
-      (a) => `<text x="${a.labelX}" y="${a.labelY}" text-anchor="middle" font-size="12" font-weight="800" fill="${TYPES[a.key].ink}">${a.key}</text>`
-    )
+    .map((a) => `<text x="${a.labelX}" y="${a.labelY}" text-anchor="middle" font-size="13" font-weight="800" fill="${TYPES[a.key].ink}">${a.key}</text>`)
     .join("");
 
   return `
     <svg width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="DISC 四色能量雷達圖">
       ${rings}
       ${spokes}
-      <polygon points="${polyPts}" fill="rgba(23, 89, 74, 0.16)" stroke="#17594A" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="${polyPts}" fill="rgba(21, 85, 70, 0.16)" stroke="#155546" stroke-width="2" stroke-linejoin="round"/>
       ${dots}
       ${labels}
     </svg>
@@ -625,17 +837,39 @@ function getCheckedCount(focus, stageKey, total) {
   return count;
 }
 
-function renderReport(preserveScroll = false) {
+function renderReport(preserveScroll = false, { updateHash = true, replaceHash = false } = {}) {
+  clearTimeout(autoAdvanceTimer);
   state.page = "report";
+  if (!state.stage || !STAGES[state.stage]) state.stage = "work";
+
   const res = getResult();
   const { scores, top, focus, type, second, secondType, blend } = res;
   const stage = STAGES[state.stage];
   const ad = adviceData(focus, state.stage);
-  const safeName = esc(state.name || "探索者");
+  const displayName = getDisplayName();
+  const safeName = esc(displayName);
+  const hasCustomName = Boolean(state.isSharedView ? state.sharedName.trim() : state.name.trim());
   const checkedCount = getCheckedCount(focus, state.stage, ad.do.length);
+
+  if (updateHash) {
+    setRouteHash(buildResultHash(scores, state.stage, focus, state.shareName), { replace: replaceHash });
+  }
+
+  const sharedBannerHtml = state.isSharedView
+    ? `<div class="shared-banner">
+        <div>
+          <strong>你正在查看朋友分享的四色探索結果</strong>
+          想認識自己的 DISC 四色風味與專屬生活指南嗎？只要 3 分鐘就能免費測驗。
+        </div>
+        <div class="draft-actions">
+          <button type="button" class="btn-sm solid" id="startMyOwnBtn">立即換我測驗</button>
+        </div>
+      </div>`
+    : "";
 
   app.innerHTML = `
     <div class="wrap report fade-in">
+      ${sharedBannerHtml}
       <div class="report-top">
         <div class="report-top-title">
           <span>${SITE_META.fullName}</span>
@@ -643,8 +877,8 @@ function renderReport(preserveScroll = false) {
           <span>專屬 DISC 生活報告</span>
         </div>
         <div class="report-top-actions">
-          <button type="button" class="quiet" id="printReportBtn">列印 / 存成 PDF</button>
-          <button type="button" class="quiet" id="retakeBtn">重新測驗</button>
+          <button type="button" class="quiet" id="printReportBtn">列印／另存 PDF</button>
+          <button type="button" class="quiet" id="retakeBtn">${state.isSharedView ? "我也要測驗" : "重新測驗"}</button>
         </div>
       </div>
 
@@ -652,7 +886,7 @@ function renderReport(preserveScroll = false) {
         <section class="person-card" style="--theme-bg:${type.color};--theme-ink:${type.ink}" data-letter="${focus}">
           <div>
             <div class="result-kicker">
-              ${safeName}${state.gender === "不透露" ? "" : " · " + esc(state.gender)}・${top.length > 1 ? "並列最高：" + top.join(" / ") : "主要傾向 " + focus} ${type.name}（${type.colorName}）
+              ${safeName}${!state.isSharedView && state.gender !== "不透露" ? " · " + esc(state.gender) : ""}・${top.length > 1 ? "並列最高：" + top.join(" / ") : "主要傾向 " + focus} ${type.name}（${type.colorName}）
             </div>
             <h1>${type.title}</h1>
             <span class="flavor-tag">${type.flavor}</span>
@@ -689,7 +923,7 @@ function renderReport(preserveScroll = false) {
           <div>
             <p class="score-note">
               ${top.length > 1
-                ? "你的最高分出現並列，點選下方按鈕即可切換不同主要傾向的完整指南。"
+                ? "最高分出現並列，點選下方按鈕即可切換不同主要傾向的完整指南。"
                 : `次高面向為 <strong>${second} ${secondType.name}</strong>（${scores[second]} 題）。`}
               百分比採四捨五入顯示，總和可能略有 1% 誤差。
             </p>
@@ -822,21 +1056,24 @@ function renderReport(preserveScroll = false) {
 
         <div>
           <h2>收藏與分享你的四色報告</h2>
-          <p>一鍵下載高解析 IG 結果卡、完整報告海報，或複製包含目前情境 20 條指南的完整文字。</p>
-          <label class="checklabel">
-            <input type="checkbox" id="shareNameToggle" ${state.shareName ? "checked" : ""}>
-            分享圖卡與文字時顯示我的名稱（${safeName}）
-          </label>
+          <p>複製專屬結果連結、下載高解析 IG 結果卡（1080×1350）或完整海報圖（1080px 寬），所有文字分享皆會附上網站網址方便親友回訪測驗。</p>
+          ${hasCustomName
+            ? `<label class="checklabel">
+                <input type="checkbox" id="shareNameToggle" ${state.shareName ? "checked" : ""}>
+                分享連結、圖卡與文字時顯示名稱（${safeName}）
+              </label>`
+            : ""}
           <div class="share-actions">
-            <button type="button" class="main" id="shareNativeBtn">分享結果卡</button>
-            <button type="button" id="saveCardBtn">下載 IG 結果卡</button>
-            <button type="button" id="saveFullBtn">下載完整海報圖</button>
+            <button type="button" class="main" id="copyLinkBtn">複製結果連結</button>
+            <button type="button" id="shareNativeBtn">分享結果卡</button>
+            <button type="button" id="saveCardBtn">下載 IG 結果卡（1080×1350）</button>
+            <button type="button" id="saveFullBtn">下載完整海報圖（1080px 寬）</button>
             <button type="button" id="lineShareBtn">LINE 文字分享</button>
             <button type="button" id="copyReportBtn">複製文字報告</button>
             <button type="button" id="saveTextBtn">下載 .txt 報告</button>
           </div>
           <p class="score-note">
-            圖卡與文字報告均附有「${SITE_META.fullName}」署名與版權標示，歡迎用於個人非商業分享。
+            圖卡與文字報告均附有「${SITE_META.fullName}」網址、署名與版權標示，歡迎個人非商業分享。
           </p>
         </div>
       </section>
@@ -847,22 +1084,34 @@ function renderReport(preserveScroll = false) {
         <br>
         <strong>版權宣告：</strong>${SITE_META.copyrightLine}
         <button type="button" class="inline-legal-btn" data-open-legal="copyright">查看完整版權宣告</button> ·
-        <button type="button" class="inline-legal-btn" data-open-legal="disclaimer">查看完整免責聲明</button>
+        <button type="button" class="inline-legal-btn" data-open-legal="disclaimer">查看完整免責聲明</button> ·
+        <a class="inline-legal-btn" href="privacy.html">隱私權政策</a>
       </aside>
 
       <div class="report-bottom">
-        <button type="button" class="quiet" id="reviewLastBtn">← 返回調整作答</button>
-        <button type="button" class="quiet" id="newPersonBtn">為另一位朋友測驗</button>
+        ${!state.isSharedView ? `<button type="button" class="quiet" id="reviewLastBtn">← 返回調整作答</button>` : ""}
+        <button type="button" class="quiet" id="newPersonBtn">${state.isSharedView ? "開始我的 3 分鐘測驗" : "為另一位朋友測驗"}</button>
       </div>
     </div>
   `;
 
-  // Bind stage tabs
+  // Shared view CTA
+  const startMyOwnBtn = document.querySelector("#startMyOwnBtn");
+  if (startMyOwnBtn) {
+    startMyOwnBtn.onclick = () => {
+      state.isSharedView = false;
+      state.sharedScores = null;
+      renderHome();
+      scrollTop();
+    };
+  }
+
+  // Bind stage tabs (replaceHash so address bar stays in sync without polluting history stack)
   document.querySelectorAll("[data-report-stage]").forEach((btn) => {
     btn.onclick = () => {
       state.stage = btn.dataset.reportStage;
-      saveSession();
-      renderReport(true);
+      if (!state.isSharedView) saveSession();
+      renderReport(true, { updateHash: true, replaceHash: true });
       const activeTab = document.querySelector(`[data-report-stage="${state.stage}"]`);
       if (activeTab) activeTab.focus({ preventScroll: true });
     };
@@ -872,8 +1121,8 @@ function renderReport(preserveScroll = false) {
   document.querySelectorAll("[data-focus]").forEach((btn) => {
     btn.onclick = () => {
       state.focusStyle = btn.dataset.focus;
-      saveSession();
-      renderReport(true);
+      if (!state.isSharedView) saveSession();
+      renderReport(true, { updateHash: true, replaceHash: true });
       const activeFocus = document.querySelector(`[data-focus="${state.focusStyle}"]`);
       if (activeFocus) activeFocus.focus({ preventScroll: true });
     };
@@ -884,24 +1133,25 @@ function renderReport(preserveScroll = false) {
     cb.onchange = () => {
       const idx = Number(cb.dataset.actionIdx);
       const key = actionKey(focus, state.stage, idx);
-      if (cb.checked) {
-        state.checkedActions[key] = true;
-      } else {
-        delete state.checkedActions[key];
-      }
+      if (cb.checked) state.checkedActions[key] = true;
+      else delete state.checkedActions[key];
       cb.closest(".advice-check-item").classList.toggle("checked", cb.checked);
       const counter = document.querySelector("#practiceCounter");
       if (counter) {
         counter.textContent = `已挑選 ${getCheckedCount(focus, state.stage, ad.do.length)} / ${ad.do.length} 項本週練習`;
       }
-      saveSession();
+      if (!state.isSharedView) saveSession();
     };
   });
 
-  document.querySelector("#shareNameToggle").onchange = (e) => {
-    state.shareName = e.target.checked;
-    saveSession();
-  };
+  const shareNameToggle = document.querySelector("#shareNameToggle");
+  if (shareNameToggle) {
+    shareNameToggle.onchange = (e) => {
+      state.shareName = e.target.checked;
+      if (!state.isSharedView) saveSession();
+      setRouteHash(buildResultHash(scores, state.stage, focus, state.shareName), { replace: true });
+    };
+  }
 
   document.querySelector("#printReportBtn").onclick = () => window.print();
 
@@ -909,6 +1159,13 @@ function renderReport(preserveScroll = false) {
   let retakeTimer = null;
   const retakeBtn = document.querySelector("#retakeBtn");
   retakeBtn.onclick = () => {
+    if (state.isSharedView) {
+      state.isSharedView = false;
+      state.sharedScores = null;
+      renderHome();
+      scrollTop();
+      return;
+    }
     if (!retakeArmed) {
       retakeArmed = true;
       retakeBtn.textContent = "再點一次確認重測";
@@ -934,6 +1191,13 @@ function renderReport(preserveScroll = false) {
   let newPersonTimer = null;
   const newPersonBtn = document.querySelector("#newPersonBtn");
   newPersonBtn.onclick = () => {
+    if (state.isSharedView) {
+      state.isSharedView = false;
+      state.sharedScores = null;
+      renderHome();
+      scrollTop();
+      return;
+    }
     if (!newPersonArmed) {
       newPersonArmed = true;
       newPersonBtn.textContent = "再點一次清除資料並換人";
@@ -946,43 +1210,22 @@ function renderReport(preserveScroll = false) {
       return;
     }
     clearTimeout(newPersonTimer);
-    Object.assign(state, {
-      name: "",
-      gender: "不透露",
-      answers: [],
-      step: 0,
-      shareName: false,
-      focusStyle: null,
-      checkedActions: {}
-    });
-    clearSession();
+    resetAllLocalState();
     renderHome();
     scrollTop();
   };
 
-  document.querySelector("#reviewLastBtn").onclick = () => {
-    state.step = QUESTIONS.length - 1;
-    renderQuiz();
-    scrollTop();
-  };
+  const reviewLastBtn = document.querySelector("#reviewLastBtn");
+  if (reviewLastBtn) {
+    reviewLastBtn.onclick = () => {
+      state.step = QUESTIONS.length - 1;
+      renderQuiz();
+      scrollTop();
+    };
+  }
 
-  document.querySelector("#copyReportBtn").onclick = async () => {
-    const text = buildReportText();
-    try {
-      await navigator.clipboard.writeText(text);
-      toast("已複製完整文字報告");
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.append(ta);
-      ta.select();
-      const ok = document.execCommand("copy");
-      ta.remove();
-      toast(ok ? "已複製完整文字報告" : "無法自動複製，請改用下載 .txt 報告");
-    }
-  };
+  document.querySelector("#copyLinkBtn").onclick = () => copyToClipboard(buildShareResultUrl(), "已複製專屬結果連結，貼上即可直接查看此報告");
+  document.querySelector("#copyReportBtn").onclick = () => copyToClipboard(buildReportText(), "已複製完整文字報告（含網站連結）");
 
   document.querySelector("#lineShareBtn").onclick = () => {
     window.open("https://line.me/R/msg/text/?" + encodeURIComponent(buildReportText()), "_blank", "noopener,noreferrer");
@@ -1000,10 +1243,26 @@ function renderReport(preserveScroll = false) {
   document.querySelector("#saveFullBtn").onclick = () => saveImage(true);
   document.querySelector("#shareNativeBtn").onclick = shareNative;
 
-  // Bind inline legal triggers inside newly rendered report
   bindLegalTriggers(app);
 
   if (!preserveScroll) scrollTop();
+}
+
+async function copyToClipboard(text, successMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(successMsg);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    toast(ok ? successMsg : "無法自動複製，請改用下載 .txt 報告");
+  }
 }
 
 /* =========================================================
@@ -1011,13 +1270,16 @@ function renderReport(preserveScroll = false) {
    ========================================================= */
 function buildReportText() {
   const { scores, top, focus, type, blend } = getResult();
-  const ad = adviceData(focus, state.stage);
-  const stage = STAGES[state.stage];
+  const ad = adviceData(focus, state.stage || "work");
+  const stage = STAGES[state.stage || "work"];
+  const siteUrl = getSiteBaseUrl();
+  const resultUrl = buildShareResultUrl();
+  const rawName = state.isSharedView ? state.sharedName.trim() : state.name.trim();
 
   const lines = [
     `${SITE_META.fullName}｜${SITE_META.tagline}`,
     "========================================",
-    state.shareName ? `${state.name} 的專屬探索報告` : "我的四色行為探索報告",
+    state.shareName && rawName ? `${rawName} 的專屬探索報告` : "我的四色行為探索報告",
     `主要傾向：${top.length > 1 ? "並列 " + top.join(" / ") + "（目前閱讀）" : ""}${focus} ${type.name}（${type.colorName}）・${type.title}`,
     `專屬配方：${blend.name}`,
     `四色分布：${KEYS.map((k) => `${k} ${Math.round((scores[k] / QUESTIONS.length) * 100)}%`).join("｜")}`,
@@ -1029,7 +1291,7 @@ function buildReportText() {
     "",
     `【${stage.name}：10 個值得做的事】`,
     ...ad.do.map((x, i) => {
-      const checked = state.checkedActions[actionKey(focus, state.stage, i)] ? "[✓ 本週練習] " : "";
+      const checked = state.checkedActions[actionKey(focus, stage.key, i)] ? "[✓ 本週練習] " : "";
       return `${i + 1}. ${checked}${x}`;
     }),
     "",
@@ -1037,6 +1299,8 @@ function buildReportText() {
     ...ad.dont.map((x, i) => `${i + 1}. ${x}`),
     "",
     "----------------------------------------",
+    `查看此結果報告：${resultUrl}`,
+    `換你來測測看（3 分鐘）：${siteUrl}`,
     `免責聲明：${SITE_META.shortDisclaimer}不應作為醫療、招募、升學或婚姻等重大決策之唯一依據。`,
     SITE_META.copyrightLine
   ];
@@ -1108,8 +1372,9 @@ function loadBrandLogo() {
 
 async function renderCardBlob(full) {
   const { scores, top, focus, type, blend } = getResult();
-  const ad = adviceData(focus, state.stage);
-  const stage = STAGES[state.stage];
+  const stageKey = state.stage || "work";
+  const ad = adviceData(focus, stageKey);
+  const stage = STAGES[stageKey];
   const font = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
   const serif = '"Noto Serif TC","Songti TC",Georgia,serif';
   const brandImg = await loadBrandLogo();
@@ -1118,7 +1383,6 @@ async function renderCardBlob(full) {
   const W = 1080;
   const measureCtx = cv.getContext("2d");
 
-  // 動態計算完整海報高度，徹底避免文字截斷或與頁尾重疊
   let H = 1350;
   if (full) {
     let doHeight = 0;
@@ -1129,20 +1393,20 @@ async function renderCardBlob(full) {
     ad.dont.forEach((t) => {
       dontHeight += measureWrappedHeight(measureCtx, t, 415, 25, 35, "500", font) + 16;
     });
-    H = Math.max(2160, 960 + Math.max(doHeight, dontHeight) + 170);
+    H = Math.max(2180, 960 + Math.max(doHeight, dontHeight) + 190);
   }
 
   cv.width = W;
   cv.height = H;
   const ctx = cv.getContext("2d");
 
-  function drawText(t, x, y, size = 30, weight = "600", color = "#1C2725", family = font) {
+  function drawText(t, x, y, size = 30, weight = "600", color = "#1A2422", family = font) {
     ctx.font = `${weight} ${size}px ${family}`;
     ctx.fillStyle = color;
     ctx.fillText(t, x, y);
   }
 
-  function drawWrapped(t, x, y, maxW, size = 28, lineH = 40, weight = "500", color = "#2A3A36") {
+  function drawWrapped(t, x, y, maxW, size = 28, lineH = 40, weight = "500", color = "#2E3D39") {
     ctx.font = `${weight} ${size}px ${font}`;
     ctx.fillStyle = color;
     let row = "";
@@ -1162,15 +1426,12 @@ async function renderCardBlob(full) {
     return y;
   }
 
-  // Background paper
   ctx.fillStyle = "#F8F6F0";
   ctx.fillRect(0, 0, W, H);
 
-  // Header Hero Card
-  const heroH = full ? 450 : 495;
+  const heroH = full ? 450 : 488;
   drawRoundedRect(ctx, 48, 48, W - 96, heroH, 34, type.color);
 
-  // Brand logo or 4-color fallback
   if (brandImg) {
     ctx.drawImage(brandImg, 82, 74, 62, 62);
     drawText(`${SITE_META.fullName}  /  LIFE IN FOUR COLORS`, 160, 114, 24, "800", type.ink);
@@ -1181,47 +1442,46 @@ async function renderCardBlob(full) {
     drawText(`${SITE_META.fullName}  /  LIFE IN FOUR COLORS`, 216, 103, 24, "800", type.ink);
   }
 
-  // Giant subtle watermark letter
   ctx.save();
   ctx.font = `900 280px ${serif}`;
   ctx.fillStyle = "rgba(255,255,255,0.45)";
-  ctx.fillText(focus, 760, full ? 450 : 490);
+  ctx.fillText(focus, 760, full ? 450 : 485);
   ctx.restore();
 
-  const subtitle = state.shareName
-    ? `${state.name}・${top.length > 1 ? "並列 " + top.join(" / ") : "主要傾向"}`
+  const rawName = state.isSharedView ? state.sharedName.trim() : state.name.trim();
+  const subtitle = state.shareName && rawName
+    ? `${rawName}・${top.length > 1 ? "並列 " + top.join(" / ") : "主要傾向"}`
     : top.length > 1
       ? `最高分並列 ${top.join(" / ")}`
       : "我的主要行為傾向";
 
   drawText(subtitle, 84, 178, 30, "700", type.ink);
-  drawText(`${focus}  ${type.name}（${type.colorName}）`, 84, 260, full ? 58 : 68, "900", type.ink, serif);
-  drawText(type.title, 84, full ? 332 : 352, full ? 54 : 62, "800", "#1C2725", serif);
-  drawText(`${type.traits.join("  ·  ")}  ｜  ${blend.name.split("｜")[1] || blend.name}`, 84, full ? 404 : 434, 26, "700", type.ink);
+  drawText(`${focus}  ${type.name}（${type.colorName}）`, 84, 258, full ? 58 : 66, "900", type.ink, serif);
+  drawText(type.title, 84, full ? 330 : 348, full ? 54 : 60, "800", "#1A2422", serif);
+  drawText(`${type.traits.join("  ·  ")}  ｜  ${blend.name.split("｜")[1] || blend.name}`, 84, full ? 402 : 428, 26, "700", type.ink);
 
-  // Distribution Section
-  let y = 48 + heroH + 56;
-  drawText("四色能量分布", 64, y, 32, "800", "#1C2725", serif);
-  y += 32;
+  let y = 48 + heroH + 54;
+  drawText("四色能量分布", 64, y, 32, "800", "#1A2422", serif);
+  y += 30;
 
   KEYS.forEach((k, idx) => {
     const colX = 64 + (idx % 2) * 486;
-    const rowY = y + Math.floor(idx / 2) * 66;
-    drawText(`${k} ${TYPES[k].name}`, colX, rowY + 30, 24, "700", "#1C2725");
+    const rowY = y + Math.floor(idx / 2) * 64;
+    drawText(`${k} ${TYPES[k].name}`, colX, rowY + 30, 24, "700", "#1A2422");
     drawRoundedRect(ctx, colX + 148, rowY + 10, 224, 22, 11, "#E5E0D4");
     if (scores[k] > 0) {
       drawRoundedRect(ctx, colX + 148, rowY + 10, Math.max(18, (224 * scores[k]) / QUESTIONS.length), 22, 11, TYPES[k].bar);
     }
-    drawText(`${Math.round((scores[k] / QUESTIONS.length) * 100)}%`, colX + 388, rowY + 30, 24, "800", "#3A4A46");
+    drawText(`${Math.round((scores[k] / QUESTIONS.length) * 100)}%`, colX + 388, rowY + 30, 24, "800", "#2E3D39");
   });
 
-  y += 168;
-  drawText(`${stage.name}｜生活指南`, 64, y, 36, "800", "#17594A", serif);
-  y += 48;
+  y += 164;
+  drawText(`${stage.name}｜生活指南`, 64, y, 36, "800", "#155546", serif);
+  y += 46;
 
   if (full) {
     const cols = [
-      { x: 64, head: "10 個值得做的事", data: ad.do, color: "#17594A", pill: "#E3F3EB" },
+      { x: 64, head: "10 個值得做的事", data: ad.do, color: "#155546", pill: "#E3F3EB" },
       { x: 560, head: "10 個建議避免的事", data: ad.dont, color: "#B54132", pill: "#FBE6E1" }
     ];
     cols.forEach((c) => {
@@ -1230,30 +1490,30 @@ async function renderCardBlob(full) {
       c.data.forEach((t, idx) => {
         drawRoundedRect(ctx, c.x, cy - 23, 36, 30, 8, c.pill);
         drawText(String(idx + 1).padStart(2, "0"), c.x + 6, cy, 20, "800", c.color);
-        cy = drawWrapped(t, c.x + 48, cy, 415, 25, 35, "500", "#2A3A36") + 16;
+        cy = drawWrapped(t, c.x + 48, cy, 415, 25, 35, "500", "#2E3D39") + 16;
       });
     });
   } else {
-    y = drawWrapped(type.desc, 64, y, 952, 27, 40, "500", "#2A3A36") + 22;
-    drawRoundedRect(ctx, 64, y - 8, 952, 114, 20, "#FFFFFF");
-    drawText("今天可以試試看", 92, y + 32, 24, "800", "#17594A");
-    drawWrapped(ad.do[0], 92, y + 72, 896, 26, 36, "600", "#1C2725");
-    y += 132;
-    drawRoundedRect(ctx, 64, y - 8, 952, 114, 20, "#FFFFFF");
-    drawText("提醒自己避開的盲點", 92, y + 32, 24, "800", "#B54132");
-    drawWrapped(ad.dont[0], 92, y + 72, 896, 26, 36, "600", "#1C2725");
+    y = drawWrapped(type.desc, 64, y, 952, 26, 38, "500", "#2E3D39") + 18;
+    drawRoundedRect(ctx, 64, y - 8, 952, 110, 20, "#FFFFFF");
+    drawText("今天可以試試看", 92, y + 30, 24, "800", "#155546");
+    drawWrapped(ad.do[0], 92, y + 70, 896, 25, 35, "600", "#1A2422");
+    y += 126;
+    drawRoundedRect(ctx, 64, y - 8, 952, 110, 20, "#FFFFFF");
+    drawText("提醒自己避開的盲點", 92, y + 30, 24, "800", "#B54132");
+    drawWrapped(ad.dont[0], 92, y + 70, 896, 25, 35, "600", "#1A2422");
   }
 
-  // Footer with Copyright & Disclaimer
   ctx.strokeStyle = "#DCD6C8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(64, H - 108);
-  ctx.lineTo(W - 64, H - 108);
+  ctx.moveTo(64, H - 122);
+  ctx.lineTo(W - 64, H - 122);
   ctx.stroke();
 
-  drawText(SITE_META.copyrightLine, 64, H - 64, 23, "700", "#3A4A46");
-  drawText(`免責聲明：${SITE_META.shortDisclaimer}`, 64, H - 28, 21, "500", "#6B7A74");
+  drawText(`${SITE_META.copyrightLine}`, 64, H - 80, 22, "700", "#2E3D39");
+  drawText(`線上測驗：${getSiteBaseUrl()}`, 64, H - 48, 20, "700", "#155546");
+  drawText(`免責聲明：${SITE_META.shortDisclaimer}`, 64, H - 18, 19, "500", "#4F615B");
 
   return new Promise((resolve, reject) => {
     cv.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Unable to render"))), "image/png");
@@ -1263,30 +1523,37 @@ async function renderCardBlob(full) {
 async function saveImage(full) {
   try {
     const blob = await renderCardBlob(full);
-    downloadBlob(blob, full ? "人生四色湯-4color-完整報告.png" : "人生四色湯-4color-結果卡.png");
-    toast("已產生高解析圖片，請查看下載項目");
+    downloadBlob(blob, full ? "人生四色湯-4color-完整報告-1080w.png" : "人生四色湯-4color-結果卡-1080x1350.png");
+    toast(full ? "已下載完整海報圖（1080px 寬）" : "已下載 IG 結果卡（1080×1350）");
   } catch {
-    toast("無法產生圖片，請改用「下載 .txt 報告」或「列印 / 存成 PDF」");
+    toast("無法產生圖片，請改用「下載 .txt 報告」或「列印／另存 PDF」");
   }
 }
 
 async function shareNative() {
   try {
     const blob = await renderCardBlob(false);
-    const file = new File([blob], "人生四色湯-4color-結果卡.png", { type: "image/png" });
+    const file = new File([blob], "人生四色湯-4color-結果卡-1080x1350.png", { type: "image/png" });
+    const shareUrl = buildShareResultUrl();
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
       await navigator.share({
         files: [file],
         title: `${SITE_META.fullName}｜DISC 結果卡`,
-        text: `剛完成了「${SITE_META.fullName}」DISC 生活探索，來看看我的四色結果！`
+        text: `剛完成了「${SITE_META.fullName}」DISC 生活探索，來看看我的四色結果：${shareUrl}`
+      });
+    } else if (navigator.share) {
+      await navigator.share({
+        title: `${SITE_META.fullName}｜DISC 生活探索`,
+        text: `來看看我的「${SITE_META.fullName}」DISC 四色探索結果！`,
+        url: shareUrl
       });
     } else {
-      downloadBlob(blob, "人生四色湯-4color-結果卡.png");
-      toast("結果卡已下載，可直接上傳至 IG、FB 或 LINE");
+      downloadBlob(blob, "人生四色湯-4color-結果卡-1080x1350.png");
+      toast("已下載結果卡（1080×1350），可直接上傳 IG、FB 或 LINE");
     }
   } catch (e) {
     if (e && e.name !== "AbortError") {
-      toast("分享未完成，可使用「下載 IG 結果卡」");
+      toast("分享未完成，可使用「複製結果連結」或「下載 IG 結果卡」");
     }
   }
 }
@@ -1310,7 +1577,9 @@ function renderLegalTab(tabKey) {
   });
 
   if (validTab === "about") {
-    dialogBody.innerHTML = sec.paragraphs.map((p) => `<p>${p}</p>`).join("");
+    dialogBody.innerHTML =
+      sec.paragraphs.map((p) => `<p>${p}</p>`).join("") +
+      `<p><a class="dialog-privacy-link" href="privacy.html">閱讀完整獨立《隱私權與資料處理說明》→</a></p>`;
   } else {
     const ownerHtml = sec.owner ? `<div class="legal-owner-banner">${sec.owner}</div>` : "";
     const itemsHtml = sec.items
@@ -1346,20 +1615,55 @@ document.querySelectorAll("[data-legal-tab]").forEach((btn) => {
 
 document.querySelector("#closeDialogX").onclick = () => infoDialog.close();
 document.querySelector("#closeDialogBtn").onclick = () => infoDialog.close();
-
-// 點擊背景遮罩關閉彈窗
 infoDialog.addEventListener("click", (e) => {
   if (e.target === infoDialog) infoDialog.close();
 });
 
-// 點擊頁首品牌回首頁
+// 頁首品牌點擊回首頁
 document.querySelector("#brandHome").onclick = (e) => {
   e.preventDefault();
   renderHome();
   scrollTop();
 };
 
-// 鍵盤快捷作答（僅在測驗頁且未開啟彈窗、未聚焦輸入框時生效）
+// 頁尾常駐「清除本機暫存紀錄」按鈕（兩段確認，任何頁面皆可用）
+let clearLocalArmed = false;
+let clearLocalTimer = null;
+const clearLocalBtn = document.querySelector("#clearLocalDataBtn");
+if (clearLocalBtn) {
+  clearLocalBtn.onclick = () => {
+    if (!hasAnyLocalData()) {
+      clearSessionStorage();
+      toast("目前沒有任何本機暫存紀錄");
+      return;
+    }
+    if (!clearLocalArmed) {
+      clearLocalArmed = true;
+      clearLocalBtn.textContent = "再點一次確認清除";
+      toast("再點一次將清除所有本機暫存的姓名、作答與練習清單");
+      clearTimeout(clearLocalTimer);
+      clearLocalTimer = setTimeout(() => {
+        clearLocalArmed = false;
+        clearLocalBtn.textContent = "清除本機暫存紀錄";
+      }, 4000);
+      return;
+    }
+    clearTimeout(clearLocalTimer);
+    clearLocalArmed = false;
+    clearLocalBtn.textContent = "清除本機暫存紀錄";
+    resetAllLocalState();
+    renderHome({ updateHash: false });
+    setRouteHash("#home", { replace: true });
+    scrollTop();
+    toast("已清除所有本機暫存紀錄");
+  };
+}
+
+// 瀏覽器上一頁／下一頁 Hash 路由監聽
+window.addEventListener("hashchange", () => handleRouteFromHash());
+window.addEventListener("popstate", () => handleRouteFromHash());
+
+// 鍵盤快捷作答（測驗頁生效）
 document.addEventListener("keydown", (e) => {
   if (state.page !== "quiz" || infoDialog.open) return;
   const tag = document.activeElement?.tagName;
@@ -1393,4 +1697,4 @@ document.addEventListener("keydown", (e) => {
 // 初始化
 bindLegalTriggers(document);
 loadSession();
-renderHome();
+handleRouteFromHash();

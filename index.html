@@ -7,14 +7,49 @@
   <meta name="description" content="人生四色湯 4color：用 12 道生活情境題認識你的 DISC 四色行為偏好與雙色風味配方，探索學生校園、婚姻關係、職場生活與熟齡生活指南。">
   <meta name="author" content="Tom Chen">
   <meta name="copyright" content="Copyright © 2026 Tom Chen. All Rights Reserved.">
+  <link rel="canonical" href="https://tom77777tw-dotcom.github.io/4color/">
+
+  <!-- Open Graph / Social Sharing (1200x630) -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="人生四色湯 4color">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:url" content="https://tom77777tw-dotcom.github.io/4color/">
   <meta property="og:title" content="人生四色湯 4color｜DISC 生活行為探索指南">
-  <meta property="og:description" content="3 分鐘完成 12 道生活情境題，看見你的四色能量分布、雙色風味組合與四種人生階段的實用行動建議。">
-  <meta property="og:image" content="assets/logo.png">
+  <meta property="og:description" content="3 分鐘完成 12 道生活情境題，看見你的四色能量雷達圖、雙色風味組合與四種人生階段的實用行動建議。">
+  <meta property="og:image" content="https://tom77777tw-dotcom.github.io/4color/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="人生四色湯 4color｜DISC 生活行為探索指南">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="人生四色湯 4color｜DISC 生活行為探索指南">
+  <meta name="twitter:description" content="3 分鐘完成 12 道生活情境題，探索你的 DISC 四色風味與校園、婚姻、職場、熟齡生活指南。">
+  <meta name="twitter:image" content="https://tom77777tw-dotcom.github.io/4color/assets/og-cover.png">
+
+  <!-- Favicons & Apple Touch Icon -->
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "人生四色湯 4color",
+    "alternateName": "Life in Four Colors",
+    "url": "https://tom77777tw-dotcom.github.io/4color/",
+    "inLanguage": "zh-Hant",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "All",
+    "description": "用 12 道生活情境題認識你的 DISC 四色行為偏好與雙色風味配方，探索學生校園、婚姻關係、職場生活與熟齡生活指南。",
+    "author": {
+      "@type": "Person",
+      "name": "Tom Chen"
+    }
+  }
+  </script>
 </head>
 <body>
   <header class="site-header">
@@ -31,12 +66,40 @@
       <nav class="head-nav" aria-label="網站資訊與聲明">
         <button type="button" class="quiet quiet-link" data-open-legal="copyright">版權宣告</button>
         <button type="button" class="quiet quiet-link" data-open-legal="disclaimer">免責聲明</button>
-        <button type="button" class="quiet" id="aboutBtn" data-open-legal="about">關於測驗</button>
+        <button type="button" class="quiet" id="aboutBtn" data-open-legal="about">關於</button>
       </nav>
     </div>
   </header>
 
-  <main id="app" tabindex="-1"></main>
+  <main id="app" tabindex="-1">
+    <div class="wrap" aria-busy="true" aria-label="正在載入人生四色湯 4color">
+      <div class="skeleton-wrap">
+        <div>
+          <div class="skeleton-line sm"></div>
+          <div class="skeleton-line lg"></div>
+          <div class="skeleton-line md"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-line md"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line lg"></div>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <div class="wrap">
+        <section class="noscript-card">
+          <h1>人生四色湯 4color 需要啟用 JavaScript</h1>
+          <p>本測驗的 12 題情境互動、四色雷達圖計算與報告卡片產生皆在你的瀏覽器本機執行，因此需要開啟 JavaScript 才能運作。</p>
+          <p>請在瀏覽器設定中啟用 JavaScript 後重新整理本頁，或先閱讀 <a href="privacy.html" class="inline-legal-btn">隱私權與資料處理說明</a>。</p>
+          <p><strong>© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）</strong></p>
+        </section>
+      </div>
+    </noscript>
+  </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -45,13 +108,15 @@
           <img class="footer-logo" src="assets/logo-192.png" alt="" aria-hidden="true" width="38" height="38">
           <div class="footer-brand">
             <strong>人生四色湯 4color｜DISC 生活行為探索指南</strong>
-            <span>本工具採純前端本機運算，作答內容不會傳送至任何伺服器。</span>
+            <span>作答與計分在本機完成；除非你主動分享，否則不會送出。</span>
           </div>
         </div>
-        <div class="footer-links" aria-label="頁尾法律與說明連結">
-          <button type="button" data-open-legal="about">關於測驗與隱私</button>
+        <div class="footer-links" aria-label="頁尾法律與資料管理連結">
+          <button type="button" data-open-legal="about">關於測驗</button>
+          <a href="privacy.html">隱私權政策</a>
           <button type="button" data-open-legal="copyright">版權宣告</button>
           <button type="button" data-open-legal="disclaimer">免責聲明</button>
+          <button type="button" class="footer-clear-btn" id="clearLocalDataBtn">清除本機暫存紀錄</button>
         </div>
       </div>
       <div class="footer-legal">
