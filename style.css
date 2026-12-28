@@ -1734,38 +1734,109 @@ code {
   accent-color: var(--primary);
 }
 
+.share-primary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
+}
+
+.share-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(26, 36, 34, 0.14);
+}
+
+.share-btn-fb {
+  background: #1877f2;
+}
+
+.share-btn-fb:hover {
+  background: #1264cf;
+}
+
+.share-btn-ig {
+  background: #c13584;
+}
+
+.share-btn-ig:hover {
+  background: #a5286e;
+}
+
+.share-btn-sys {
+  background: var(--primary);
+}
+
+.share-btn-sys:hover {
+  background: var(--primary-hover);
+}
+
+.share-more {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.share-more summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.share-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.share-more summary::before {
+  content: "▸";
+  font-size: 13px;
+  transition: transform 0.16s ease;
+}
+
+.share-more[open] summary::before {
+  transform: rotate(90deg);
+}
+
 .share-actions {
   display: flex;
-  gap: 9px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .share-actions button {
   border: 1px solid var(--line-strong);
   background: var(--surface-soft);
   border-radius: 12px;
-  padding: 10px 15px;
+  padding: 9px 14px;
   font-weight: 700;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .share-actions button:hover {
   border-color: var(--primary);
   background: var(--primary-soft);
   color: var(--primary-ink);
-}
-
-.share-actions button.main {
-  background: var(--primary);
-  color: #ffffff;
-  border-color: var(--primary);
-}
-
-.share-actions button.main:hover {
-  background: var(--primary-hover);
-  color: #ffffff;
 }
 
 .report-disclaimer {
@@ -2371,6 +2442,14 @@ dialog.info-dialog::backdrop {
   .share-preview {
     width: 184px;
     justify-self: center;
+  }
+
+  .share-primary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .share-btn-sys {
+    grid-column: 1 / -1;
   }
 
   .share-actions button {

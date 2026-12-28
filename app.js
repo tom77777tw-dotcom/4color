@@ -1065,23 +1065,38 @@ function renderReport(preserveScroll = false, { updateHash = true, replaceHash =
         </div>
 
         <div>
-          <h2>收藏與分享你的四色報告</h2>
-          <p>複製專屬結果連結、下載高解析 IG 結果卡（1080×1350）或完整海報圖（1080px 寬），所有文字分享皆會附上網站網址方便親友回訪測驗。</p>
+          <h2>分享你的四色報告</h2>
+          <p>一鍵分享到 FB、IG，或透過手機系統分享傳給 LINE、Threads 等好友；圖卡與連結皆已附上網站網址。</p>
           ${hasCustomName
             ? `<label class="checklabel">
                 <input type="checkbox" id="shareNameToggle" ${state.shareName ? "checked" : ""}>
                 分享連結、圖卡與文字時顯示名稱（${safeName}）
               </label>`
             : ""}
-          <div class="share-actions">
-            <button type="button" class="main" id="copyLinkBtn">複製結果連結</button>
-            <button type="button" id="shareNativeBtn">分享結果卡</button>
-            <button type="button" id="saveCardBtn">下載 IG 結果卡（1080×1350）</button>
-            <button type="button" id="saveFullBtn">下載完整海報圖（1080px 寬）</button>
-            <button type="button" id="lineShareBtn">LINE 文字分享</button>
-            <button type="button" id="copyReportBtn">複製文字報告</button>
-            <button type="button" id="saveTextBtn">下載 .txt 報告</button>
+          <div class="share-primary-grid" role="group" aria-label="快速分享方式">
+            <button type="button" class="share-btn share-btn-fb" id="shareFbBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.6v3h2.6V21h3.3z"/></svg>
+              <span>FB 分享</span>
+            </button>
+            <button type="button" class="share-btn share-btn-ig" id="shareIgBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+              <span>IG 分享</span>
+            </button>
+            <button type="button" class="share-btn share-btn-sys" id="shareNativeBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4"/><path d="M15.4 6.5l-6.8 4"/></svg>
+              <span>其他分享（系統分享）</span>
+            </button>
           </div>
+          <details class="share-more">
+            <summary>更多保存選項（複製連結、下載完整海報或文字檔）</summary>
+            <div class="share-actions">
+              <button type="button" id="copyLinkBtn">複製結果連結</button>
+              <button type="button" id="saveCardBtn">下載結果卡（1080×1350）</button>
+              <button type="button" id="saveFullBtn">下載完整海報圖（1080px 寬）</button>
+              <button type="button" id="copyReportBtn">複製文字報告</button>
+              <button type="button" id="saveTextBtn">下載 .txt 報告</button>
+            </div>
+          </details>
           <p class="score-note">
             圖卡與文字報告均附有「${SITE_META.fullName}」網址、署名與版權標示，歡迎個人非商業分享。
           </p>
@@ -1234,12 +1249,12 @@ function renderReport(preserveScroll = false, { updateHash = true, replaceHash =
     };
   }
 
+  document.querySelector("#shareFbBtn").onclick = shareToFacebook;
+  document.querySelector("#shareIgBtn").onclick = shareToInstagram;
+  document.querySelector("#shareNativeBtn").onclick = shareNative;
+
   document.querySelector("#copyLinkBtn").onclick = () => copyToClipboard(buildShareResultUrl(), "已複製專屬結果連結，貼上即可直接查看此報告");
   document.querySelector("#copyReportBtn").onclick = () => copyToClipboard(buildReportText(), "已複製完整文字報告（含網站連結）");
-
-  document.querySelector("#lineShareBtn").onclick = () => {
-    window.open("https://line.me/R/msg/text/?" + encodeURIComponent(buildReportText()), "_blank", "noopener,noreferrer");
-  };
 
   document.querySelector("#saveTextBtn").onclick = () => {
     downloadBlob(
@@ -1251,7 +1266,6 @@ function renderReport(preserveScroll = false, { updateHash = true, replaceHash =
 
   document.querySelector("#saveCardBtn").onclick = () => saveImage(false);
   document.querySelector("#saveFullBtn").onclick = () => saveImage(true);
-  document.querySelector("#shareNativeBtn").onclick = shareNative;
 
   bindLegalTriggers(app);
 
@@ -1553,30 +1567,94 @@ async function saveImage(full) {
   }
 }
 
-async function shareNative() {
+async function copyQuietly(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // 靜默略過
+  }
+  return false;
+}
+
+function buildShareSummary() {
+  const { focus, type, blend } = getResult();
+  const stage = STAGES[state.stage || "work"];
+  const rawName = state.isSharedView ? state.sharedName.trim() : state.name.trim();
+  const prefix = state.shareName && rawName ? `${rawName} 的` : "我的";
+  return `${prefix}「${SITE_META.fullName}」測驗結果是【${focus} ${type.name}・${type.title}】（${blend.name}｜${stage.name}指南）！3 分鐘測測你的四色火候：${buildShareResultUrl()}`;
+}
+
+async function shareToFacebook() {
+  const shareUrl = buildShareResultUrl();
+  const summary = buildShareSummary();
+  const fbUrl =
+    "https://www.facebook.com/sharer/sharer.php?u=" +
+    encodeURIComponent(shareUrl) +
+    "&quote=" +
+    encodeURIComponent(summary);
+  window.open(fbUrl, "_blank", "noopener,noreferrer");
+  const copied = await copyQuietly(summary);
+  toast(copied ? "已開啟 FB 分享視窗，並同步複製結果文案可直接貼上" : "已開啟 Facebook 分享視窗");
+}
+
+async function shareToInstagram() {
   try {
     const blob = await renderCardBlob(false);
     const file = new File([blob], "人生四色湯-4color-結果卡-1080x1350.png", { type: "image/png" });
-    const shareUrl = buildShareResultUrl();
+    const summary = buildShareSummary();
+    const copied = await copyQuietly(summary);
+
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
       await navigator.share({
         files: [file],
-        title: `${SITE_META.fullName}｜DISC 結果卡`,
-        text: `剛完成了「${SITE_META.fullName}」DISC 生活探索，來看看我的四色結果：${shareUrl}`
+        title: `${SITE_META.fullName}｜IG 結果卡`,
+        text: summary
       });
-    } else if (navigator.share) {
-      await navigator.share({
-        title: `${SITE_META.fullName}｜DISC 生活探索`,
-        text: `來看看我的「${SITE_META.fullName}」DISC 四色探索結果！`,
-        url: shareUrl
-      });
-    } else {
-      downloadBlob(blob, "人生四色湯-4color-結果卡-1080x1350.png");
-      toast("已下載結果卡（1080×1350），可直接上傳 IG、FB 或 LINE");
+      return;
     }
+
+    downloadBlob(blob, "人生四色湯-4color-結果卡-1080x1350.png");
+    toast(
+      copied
+        ? "已下載 IG 結果卡（1080×1350）並複製貼文文案，開啟 IG 即可發佈！"
+        : "已下載 IG 結果卡（1080×1350），開啟 Instagram 即可上傳分享！"
+    );
   } catch (e) {
     if (e && e.name !== "AbortError") {
-      toast("分享未完成，可使用「複製結果連結」或「下載 IG 結果卡」");
+      toast("IG 分享未完成，請改從「更多保存選項」下載結果卡");
+    }
+  }
+}
+
+async function shareNative() {
+  try {
+    const shareUrl = buildShareResultUrl();
+    const summary = buildShareSummary();
+    if (navigator.share) {
+      const blob = await renderCardBlob(false);
+      const file = new File([blob], "人生四色湯-4color-結果卡-1080x1350.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `${SITE_META.fullName}｜DISC 結果卡`,
+          text: summary
+        });
+      } else {
+        await navigator.share({
+          title: `${SITE_META.fullName}｜DISC 生活探索`,
+          text: summary,
+          url: shareUrl
+        });
+      }
+      return;
+    }
+    await copyToClipboard(summary, "此瀏覽器不支援系統分享，已為您複製專屬結果連結與摘要");
+  } catch (e) {
+    if (e && e.name !== "AbortError") {
+      await copyToClipboard(buildShareSummary(), "系統分享未完成，已改為複製專屬結果連結與摘要");
     }
   }
 }
