@@ -800,11 +800,14 @@ function renderReport(preserveScroll = false) {
 
       <section class="panel sharing">
         <div class="share-preview" style="--theme-bg:${type.color};--theme-ink:${type.ink}">
-          <div class="share-dots" aria-hidden="true">
-            <i style="background:var(--D-bar)"></i>
-            <i style="background:var(--I-bar)"></i>
-            <i style="background:var(--S-bar)"></i>
-            <i style="background:var(--C-bar)"></i>
+          <div class="share-preview-head">
+            <img class="share-preview-logo" src="${getBrandLogoSrc()}" alt="" aria-hidden="true" width="34" height="34">
+            <div class="share-dots" aria-hidden="true">
+              <i style="background:var(--D-bar)"></i>
+              <i style="background:var(--I-bar)"></i>
+              <i style="background:var(--S-bar)"></i>
+              <i style="background:var(--C-bar)"></i>
+            </div>
           </div>
           <div>
             <small>${SITE_META.fullName}</small>
@@ -1085,12 +1088,31 @@ function measureWrappedHeight(ctx, text, maxWidth, size, lineHeight, weight, fon
   return lines * lineHeight;
 }
 
-function renderCardBlob(full) {
+function getBrandLogoSrc() {
+  return document.querySelector("#brandLogoImg")?.getAttribute("src") || "assets/logo-192.png";
+}
+
+function loadBrandLogo() {
+  return new Promise((resolve) => {
+    const imgEl = document.querySelector("#brandLogoImg");
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      resolve(imgEl);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = getBrandLogoSrc();
+  });
+}
+
+async function renderCardBlob(full) {
   const { scores, top, focus, type, blend } = getResult();
   const ad = adviceData(focus, state.stage);
   const stage = STAGES[state.stage];
   const font = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
   const serif = '"Noto Serif TC","Songti TC",Georgia,serif';
+  const brandImg = await loadBrandLogo();
 
   const cv = document.createElement("canvas");
   const W = 1080;
@@ -1148,12 +1170,16 @@ function renderCardBlob(full) {
   const heroH = full ? 450 : 495;
   drawRoundedRect(ctx, 48, 48, W - 96, heroH, 34, type.color);
 
-  // 4-color dots
-  KEYS.forEach((k, idx) => {
-    drawRoundedRect(ctx, 84 + idx * 30, 84, 22, 22, 6, TYPES[k].bar);
-  });
-
-  drawText(`${SITE_META.fullName}  /  DISC LIFE COMPASS`, 216, 103, 24, "800", type.ink);
+  // Brand logo or 4-color fallback
+  if (brandImg) {
+    ctx.drawImage(brandImg, 82, 74, 62, 62);
+    drawText(`${SITE_META.fullName}  /  LIFE IN FOUR COLORS`, 160, 114, 24, "800", type.ink);
+  } else {
+    KEYS.forEach((k, idx) => {
+      drawRoundedRect(ctx, 84 + idx * 30, 84, 22, 22, 6, TYPES[k].bar);
+    });
+    drawText(`${SITE_META.fullName}  /  LIFE IN FOUR COLORS`, 216, 103, 24, "800", type.ink);
+  }
 
   // Giant subtle watermark letter
   ctx.save();
