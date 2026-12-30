@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>隱私權與資料處理說明｜人生四色湯 4color</title>
-  <meta name="description" content="人生四色湯 4color 隱私權政策與資料處理說明：作答與計分在本機完成，說明 sessionStorage 暫存、分享連結、第三方分享及清除本機紀錄方式。">
+  <meta name="description" content="人生四色湯 4color (Life in Four Colors) 隱私權政策與資料處理說明：作答與計分在本機完成，說明 sessionStorage 暫存、分享連結、第三方分享及清除本機紀錄方式。">
   <meta name="author" content="Tom Chen">
   <meta name="copyright" content="Copyright © 2026 Tom Chen. All Rights Reserved.">
   <link rel="canonical" href="https://tom77777tw-dotcom.github.io/4color/privacy.html">
@@ -22,82 +22,27 @@
 <body>
   <header class="site-header">
     <div class="head">
-      <a class="brand" href="./" aria-label="返回人生四色湯 4color 首頁">
+      <a class="brand" id="privacyHomeLogo" href="./" aria-label="返回人生四色湯 4color 首頁">
         <span class="brandmark">
           <img class="brand-logo" src="assets/logo-192.png" alt="人生四色湯 4color 標誌" width="46" height="46">
         </span>
         <span class="brand-text">
-          <span class="brand-title">人生四色湯 <span class="brand-code">4color</span></span>
-          <span class="brand-sub">LIFE IN FOUR COLORS · DISC</span>
+          <span class="brand-title"><span id="pBrandName">人生四色湯</span> <span class="brand-code">4color</span></span>
+          <span class="brand-sub" id="pBrandSub">LIFE IN FOUR COLORS · DISC</span>
         </span>
       </a>
-      <nav class="head-nav" aria-label="頁首導覽">
-        <a class="quiet" href="./">← 返回測驗首頁</a>
+      <nav class="head-nav" aria-label="頁首導覽與語言切換">
+        <div class="lang-switch" role="group" aria-label="切換語言 / Switch language">
+          <button type="button" class="lang-opt active" data-lang="zh" aria-pressed="true">中</button>
+          <button type="button" class="lang-opt" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="quiet" id="privacyBackTop" href="./">← 返回首頁</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap static-page fade-in">
-    <article class="panel static-doc">
-      <div class="eyebrow">PRIVACY &amp; DATA POLICY</div>
-      <h1>隱私權與資料處理說明</h1>
-      <p class="static-lead">
-        「人生四色湯 4color」重視你的個人隱私。本頁以透明、白話的方式說明本網站如何處理你的填寫內容、本機暫存、主動分享行為與清除方式。
-      </p>
-
-      <section class="doc-section">
-        <h2>一、本機運算原則</h2>
-        <p>
-          本網站為純前端靜態網頁。你在測驗中輸入的名稱（選填）、性別（選填）、人生階段、12 題作答與本週微行動勾選清單，<strong>作答與計分皆於你的裝置瀏覽器本機完成；除非你主動使用分享功能，否則本網站不會將這些資料送出。</strong>
-        </p>
-      </section>
-
-      <section class="doc-section">
-        <h2>二、瀏覽器暫存（sessionStorage）說明</h2>
-        <p>
-          為避免測驗中途誤按重新整理或切換頁面導致進度遺失，本網站會將你當下的測驗狀態暫存於瀏覽器的 <code>sessionStorage</code>（僅限目前分頁有效，關閉分頁即自動失效）。我們不使用跨站追蹤 Cookie，亦未串接廣告追蹤碼或第三方行為分析工具。
-        </p>
-        <div class="doc-action-box">
-          <div>
-            <strong>隨時一鍵清除本機暫存</strong>
-            <p>點擊右側按鈕，可立即刪除本分頁內暫存的姓名、作答紀錄與勾選清單。</p>
-          </div>
-          <button type="button" class="quiet" id="privacyClearBtn">立即清除本機暫存紀錄</button>
-        </div>
-      </section>
-
-      <section class="doc-section">
-        <h2>三、主動分享與專屬結果連結</h2>
-        <p>
-          當你主動點擊「複製結果連結」、「LINE 文字分享」、「分享結果卡」或下載圖卡／文字檔時：
-        </p>
-        <ul class="doc-list">
-          <li><strong>專屬結果連結（URL Hash）</strong>：僅包含四色分布分數與所選階段參數（例如 <code>#result?s=work&amp;sc=3-3-2-4&amp;f=C</code>）。預設<strong>不會</strong>包含你的名稱；僅在你主動勾選「分享時顯示我的名稱」後，才會把名稱附加進分享文字、圖卡或連結。</li>
-          <li><strong>第三方社群平台</strong>：若你選擇透過 LINE、Instagram、Facebook 或系統原生分享選單傳送內容，後續資料處理將依該第三方平台之隱私權政策為準。</li>
-        </ul>
-      </section>
-
-      <section class="doc-section">
-        <h2>四、靜態網站託管紀錄</h2>
-        <p>
-          本網站託管於 GitHub Pages 靜態網頁服務。當你瀏覽任何公開網頁時，託管服務商（GitHub）可能會依其基礎設施安全機制記錄標準網路連線資訊（如 IP 位址與瀏覽器類型），詳情請參閱 GitHub 官方隱私聲明。開發者本人無法亦不會蒐集你的測驗作答內容。
-        </p>
-      </section>
-
-      <section class="doc-section">
-        <h2>五、版權與免責聲明</h2>
-        <p>
-          <strong>版權宣告：</strong>© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）。歡迎個人非商業分享測驗結果並保留署名；未經書面同意禁止重製、改作或用於營利服務。
-        </p>
-        <p>
-          <strong>免責聲明：</strong>本測驗為自編自我探索工具，非標準化心理計量測驗或醫療／臨床診斷，請勿作為招募、升學、婚姻或重大決策之唯一依據。若面臨嚴重情緒危機或人身安全威脅，請優先聯繫台灣 1925 安心專線、113 保護專線或 110 / 119 緊急協助。
-        </p>
-      </section>
-
-      <div class="static-actions">
-        <a class="primary" href="./">返回「人生四色湯 4color」開始測驗</a>
-      </div>
-    </article>
+    <article class="panel static-doc" id="privacyContent"></article>
   </main>
 
   <footer class="site-footer">
@@ -106,18 +51,18 @@
         <div class="footer-brand-row">
           <img class="footer-logo" src="assets/logo-192.png" alt="" aria-hidden="true" width="38" height="38">
           <div class="footer-brand">
-            <strong>人生四色湯 4color｜DISC 生活行為探索指南</strong>
-            <span>作答與計分在本機完成；除非你主動分享，否則不會送出。</span>
+            <strong id="pFootTitle">人生四色湯 4color｜DISC 生活行為探索指南</strong>
+            <span id="pFootPrivacy">作答與計分在本機完成；除非你主動分享，否則不會送出。</span>
           </div>
         </div>
         <div class="footer-links">
-          <a href="./">返回首頁</a>
-          <a href="privacy.html" aria-current="page">隱私權政策</a>
+          <a id="pFootHome" href="./">返回首頁</a>
+          <a id="pFootPolicy" href="privacy.html" aria-current="page">隱私權政策</a>
         </div>
       </div>
       <div class="footer-legal">
-        <span class="footer-copyright">© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）</span>
-        <span>免責聲明：本網站為自編自我探索工具，非標準化心理測驗或醫療／臨床診斷，不應作為重大決策之唯一依據。</span>
+        <span class="footer-copyright" id="pFootCopy">© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）</span>
+        <span id="pFootDisclaimer">免責聲明：本網站為自編自我探索工具，非標準化心理測驗或醫療／臨床診斷，不應作為重大決策之唯一依據。</span>
       </div>
     </div>
   </footer>
@@ -127,24 +72,181 @@
   <script>
     "use strict";
     const STORAGE_KEY = "fourcolor_soup_session_v2";
-    const btn = document.querySelector("#privacyClearBtn");
+    const LANG_KEY = "fourcolor_soup_lang_v1";
     const toastEl = document.querySelector("#toast");
     let timer = null;
+
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(timer);
       timer = setTimeout(() => toastEl.classList.remove("show"), 3200);
     }
-    btn.onclick = () => {
-      try {
-        const existed = sessionStorage.getItem(STORAGE_KEY) !== null;
-        sessionStorage.removeItem(STORAGE_KEY);
-        showToast(existed ? "已清除本機暫存的姓名、作答與練習清單" : "目前沒有任何本機暫存紀錄");
-      } catch {
-        showToast("目前瀏覽器未啟用本機暫存，無需清除");
+
+    const COPY = {
+      zh: {
+        htmlLang: "zh-Hant",
+        title: "隱私權與資料處理說明｜人生四色湯 4color",
+        brandName: "人生四色湯",
+        brandSub: "LIFE IN FOUR COLORS · DISC",
+        backTop: "← 返回首頁",
+        footTitle: "人生四色湯 4color｜DISC 生活行為探索指南",
+        footPrivacy: "作答與計分在本機完成；除非你主動分享，否則不會送出。",
+        footHome: "返回首頁",
+        footPolicy: "隱私權政策",
+        footCopy: "© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）",
+        footDisclaimer: "免責聲明：本網站為自編自我探索工具，非標準化心理測驗或醫療／臨床診斷，不應作為重大決策之唯一依據。",
+        homeHref: "./",
+        clearedMsg: "已清除本機暫存的姓名、作答與練習清單",
+        emptyMsg: "目前沒有任何本機暫存紀錄",
+        disabledMsg: "目前瀏覽器未啟用本機暫存，無需清除",
+        html: `
+          <div class="eyebrow">PRIVACY &amp; DATA POLICY</div>
+          <h1>隱私權與資料處理說明</h1>
+          <p class="static-lead">「人生四色湯 4color」重視你的個人隱私。本頁以透明、白話的方式說明本網站如何處理你的填寫內容、本機暫存、主動分享行為與清除方式。</p>
+          <section class="doc-section">
+            <h2>一、本機運算原則</h2>
+            <p>本網站為純前端靜態網頁。你在測驗中輸入的名稱（選填）、性別（選填）、人生階段、12 題作答與本週微行動勾選清單，<strong>作答與計分皆於你的裝置瀏覽器本機完成；除非你主動使用分享功能，否則本網站不會將這些資料送出。</strong></p>
+          </section>
+          <section class="doc-section">
+            <h2>二、瀏覽器暫存（sessionStorage）說明</h2>
+            <p>為避免測驗中途誤按重新整理或切換頁面導致進度遺失，本網站會將你當下的測驗狀態暫存於瀏覽器的 <code>sessionStorage</code>（僅限目前分頁有效，關閉分頁即自動失效），並以本機紀錄保存你選擇的語言偏好。我們不使用跨站追蹤 Cookie，亦未串接廣告追蹤碼或第三方行為分析工具。</p>
+            <div class="doc-action-box">
+              <div><strong>隨時一鍵清除本機暫存</strong><p>點擊右側按鈕，可立即刪除本分頁內暫存的姓名、作答紀錄與勾選清單。</p></div>
+              <button type="button" class="quiet" id="privacyClearBtn">立即清除本機暫存紀錄</button>
+            </div>
+          </section>
+          <section class="doc-section">
+            <h2>三、主動分享與專屬結果連結</h2>
+            <p>當你主動點擊「FB 分享」、「IG 分享」、「其他分享（系統分享）」或複製結果連結時：</p>
+            <ul class="doc-list">
+              <li><strong>專屬結果連結（URL Hash）</strong>：僅包含四色分布分數、語系與所選階段參數（例如 <code>#result?s=work&amp;sc=3-3-2-4&amp;f=C</code>）。預設<strong>不會</strong>包含你的名稱；僅在你主動勾選「分享時顯示名稱」後，才會把名稱附加進分享文字、圖卡或連結。</li>
+              <li><strong>第三方社群平台</strong>：若你選擇透過 Facebook、Instagram、LINE 或系統原生分享選單傳送內容，後續資料處理將依該第三方平台之隱私權政策為準。</li>
+            </ul>
+          </section>
+          <section class="doc-section">
+            <h2>四、靜態網站託管紀錄與聯絡站長</h2>
+            <p>本網站託管於 GitHub Pages 靜態網頁服務。當你瀏覽任何公開網頁時，託管服務商（GitHub）可能會依其基礎設施安全機制記錄標準網路連線資訊（如 IP 位址與瀏覽器類型），開發者本人無法亦不會蒐集你的測驗作答內容。</p>
+            <p>若有隱私或合作相關疑問，歡迎來信聯絡站長 Tom Chen：<a class="inline-legal-btn" href="mailto:tom77777tw@gmail.com">tom77777tw@gmail.com</a>。</p>
+          </section>
+          <section class="doc-section">
+            <h2>五、版權與免責聲明</h2>
+            <p><strong>版權宣告：</strong>© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）。歡迎個人非商業分享測驗結果並保留署名；未經書面同意禁止重製、改作或用於營利服務。</p>
+            <p><strong>免責聲明：</strong>本測驗為自編自我探索工具，非標準化心理計量測驗或醫療／臨床診斷，請勿作為招募、升學、婚姻或重大決策之唯一依據。若面臨嚴重情緒危機或人身安全威脅，請優先聯繫台灣 1925 安心專線、113 保護專線或 110 / 119 緊急協助。</p>
+          </section>
+          <div class="static-actions"><a class="primary" href="./">返回「人生四色湯 4color」開始測驗</a></div>`
+      },
+      en: {
+        htmlLang: "en",
+        title: "Privacy & Data Policy | Life in Four Colors (4color)",
+        brandName: "Life in Four Colors",
+        brandSub: "DISC EVERYDAY COMPASS",
+        backTop: "← Back to Quiz",
+        footTitle: "Life in Four Colors (4color) | DISC Everyday Guide",
+        footPrivacy: "Scoring runs locally in your browser; nothing is sent unless you choose to share.",
+        footHome: "Home",
+        footPolicy: "Privacy Policy",
+        footCopy: "© 2026 Life in Four Colors (4color) · All Rights Reserved, Developer Tom Chen",
+        footDisclaimer: "Disclaimer: Self-authored reflection tool, not a standardized psychological test or medical/clinical diagnosis.",
+        homeHref: "./?lang=en",
+        clearedMsg: "Cleared saved name, quiz answers, and weekly checklist from this tab",
+        emptyMsg: "No local session data is currently stored",
+        disabledMsg: "Local session storage is disabled in this browser",
+        html: `
+          <div class="eyebrow">PRIVACY &amp; DATA POLICY</div>
+          <h1>Privacy &amp; Data Policy</h1>
+          <p class="static-lead">Life in Four Colors (4color) respects your privacy. Here is a plain-language overview of how your inputs, local browser storage, sharing links, and data deletion work.</p>
+          <section class="doc-section">
+            <h2>1. Local-Only Calculation</h2>
+            <p>This website is a pure client-side static web app. Your optional name, optional gender, life stage, 12 answers, and weekly practice checkboxes are <strong>processed and scored locally in your browser; nothing is sent out unless you actively choose to share.</strong></p>
+          </section>
+          <section class="doc-section">
+            <h2>2. Browser Storage (sessionStorage)</h2>
+            <p>To prevent losing progress if you accidentally refresh, your current session is stored temporarily in your browser's <code>sessionStorage</code> (limited to the current tab and cleared when the tab closes). Your language preference is saved locally. We do not use cross-site tracking cookies, ad pixels, or third-party analytics.</p>
+            <div class="doc-action-box">
+              <div><strong>One-Click Local Data Removal</strong><p>Erase any saved name, quiz answers, and weekly checklist stored in this tab right away.</p></div>
+              <button type="button" class="quiet" id="privacyClearBtn">Clear Local Session Data</button>
+            </div>
+          </section>
+          <section class="doc-section">
+            <h2>3. Voluntary Sharing &amp; Result Links</h2>
+            <p>When you choose to use Share on FB, Share on IG, System Share, or Copy Result Link:</p>
+            <ul class="doc-list">
+              <li><strong>Shareable Result URL (Hash)</strong>: Contains only your 4-color score counts, selected stage, and language (e.g. <code>#result?s=work&amp;sc=3-3-2-4&amp;f=C&amp;lang=en</code>). Your name is <strong>excluded by default</strong> unless you explicitly check “Include name.”</li>
+              <li><strong>Third-Party Platforms</strong>: Sharing via Facebook, Instagram, LINE, or your device's native share sheet is governed by those platforms' respective privacy policies.</li>
+            </ul>
+          </section>
+          <section class="doc-section">
+            <h2>4. Static Hosting Logs &amp; Contact</h2>
+            <p>This site is hosted on GitHub Pages. Like any public website, the hosting provider (GitHub) may record standard server connection metadata (such as IP address and user agent) under its infrastructure privacy statement. Developer Tom Chen does not collect your quiz answers.</p>
+            <p>Questions or feedback? Contact Developer Tom Chen at <a class="inline-legal-btn" href="mailto:tom77777tw@gmail.com">tom77777tw@gmail.com</a>.</p>
+          </section>
+          <section class="doc-section">
+            <h2>5. Copyright &amp; Disclaimer</h2>
+            <p><strong>Copyright:</strong> © 2026 Life in Four Colors (4color) · All Rights Reserved, Developer Tom Chen. Personal non-commercial sharing with attribution is welcome; commercial reproduction without written permission is prohibited.</p>
+            <p><strong>Disclaimer:</strong> Self-authored reflection tool, not a standardized psychometric test or medical/clinical diagnosis. If you face severe distress or safety risks, please reach out to trusted people and local emergency/helpline support (Taiwan: 1925 / 113; US/Canada: 988).</p>
+          </section>
+          <div class="static-actions"><a class="primary" href="./?lang=en">Back to Life in Four Colors (4color)</a></div>`
       }
     };
+
+    function detectInitialLang() {
+      const q = new URLSearchParams(window.location.search).get("lang");
+      if (q === "en" || q === "zh") return q;
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === "en" || saved === "zh") return saved;
+      } catch {}
+      return "zh";
+    }
+
+    let currentLang = detectInitialLang();
+
+    function applyPrivacyLang(lang) {
+      currentLang = lang === "en" ? "en" : "zh";
+      try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+      const c = COPY[currentLang];
+      document.documentElement.lang = c.htmlLang;
+      document.title = c.title;
+      document.querySelector("#pBrandName").textContent = c.brandName;
+      document.querySelector("#pBrandSub").textContent = c.brandSub;
+      document.querySelector("#privacyBackTop").textContent = c.backTop;
+      document.querySelector("#privacyBackTop").href = c.homeHref;
+      document.querySelector("#privacyHomeLogo").href = c.homeHref;
+      document.querySelector("#pFootTitle").textContent = c.footTitle;
+      document.querySelector("#pFootPrivacy").textContent = c.footPrivacy;
+      document.querySelector("#pFootHome").textContent = c.footHome;
+      document.querySelector("#pFootHome").href = c.homeHref;
+      document.querySelector("#pFootPolicy").textContent = c.footPolicy;
+      document.querySelector("#pFootCopy").textContent = c.footCopy;
+      document.querySelector("#pFootDisclaimer").textContent = c.footDisclaimer;
+      document.querySelector("#privacyContent").innerHTML = c.html;
+
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        const act = btn.dataset.lang === currentLang;
+        btn.classList.toggle("active", act);
+        btn.setAttribute("aria-pressed", String(act));
+      });
+
+      const clearBtn = document.querySelector("#privacyClearBtn");
+      if (clearBtn) {
+        clearBtn.onclick = () => {
+          try {
+            const existed = sessionStorage.getItem(STORAGE_KEY) !== null;
+            sessionStorage.removeItem(STORAGE_KEY);
+            showToast(existed ? c.clearedMsg : c.emptyMsg);
+          } catch {
+            showToast(c.disabledMsg);
+          }
+        };
+      }
+    }
+
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.onclick = () => applyPrivacyLang(btn.dataset.lang);
+    });
+
+    applyPrivacyLang(currentLang);
   </script>
 </body>
 </html>

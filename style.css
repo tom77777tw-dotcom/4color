@@ -226,6 +226,49 @@ code {
   flex-shrink: 0;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-alt);
+  border: 1px solid var(--line-strong);
+  gap: 2px;
+}
+
+.lang-opt {
+  min-width: 34px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.2;
+}
+
+.lang-opt:hover {
+  color: var(--primary-ink);
+}
+
+.lang-opt.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(21, 85, 70, 0.22);
+}
+
+html[lang="en"] .score-row {
+  grid-template-columns: 28px 102px 1fr 42px;
+}
+
+html[lang="en"] .share-preview strong.share-title {
+  font-size: 17px;
+  white-space: normal;
+}
+
+html[lang="en"] .gender-options {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .quiet {
   display: inline-flex;
   align-items: center;
@@ -2509,9 +2552,25 @@ dialog.info-dialog::backdrop {
     padding: 2px 6px;
   }
 
+  .lang-opt {
+    min-width: 28px;
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+
+  html[lang="en"] .brand-title {
+    font-size: 14px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  html[lang="en"] .brand-code {
+    display: none;
+  }
+
   .quiet {
-    padding: 7px 12px;
-    font-size: 13.5px;
+    padding: 7px 10px;
+    font-size: 13px;
   }
 
   .wrap {
@@ -2540,6 +2599,12 @@ dialog.info-dialog::backdrop {
     grid-template-columns: 26px 48px 1fr 42px;
     gap: 6px;
     font-size: 13.5px;
+  }
+
+  html[lang="en"] .score-row {
+    grid-template-columns: 24px 102px 1fr 38px;
+    gap: 5px;
+    font-size: 12px;
   }
 
   .tabs {

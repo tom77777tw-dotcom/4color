@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>人生四色湯 4color｜DISC 生活行為探索指南</title>
-  <meta name="description" content="人生四色湯 4color：用 12 道生活情境題認識你的 DISC 四色行為偏好與雙色風味配方，探索學生校園、婚姻關係、職場生活與熟齡生活指南。">
+  <meta name="description" content="人生四色湯 4color (Life in Four Colors)：用 12 道生活情境題認識你的 DISC 四色行為偏好與雙色風味配方，支援中英文切換，探索校園、婚姻、職場與熟齡生活指南。">
   <meta name="author" content="Tom Chen">
   <meta name="copyright" content="Copyright © 2026 Tom Chen. All Rights Reserved.">
   <link rel="canonical" href="https://tom77777tw-dotcom.github.io/4color/">
@@ -13,6 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="人生四色湯 4color">
   <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://tom77777tw-dotcom.github.io/4color/">
   <meta property="og:title" content="人生四色湯 4color｜DISC 生活行為探索指南">
   <meta property="og:description" content="3 分鐘完成 12 道生活情境題，看見你的四色能量雷達圖、雙色風味組合與四種人生階段的實用行動建議。">
@@ -41,10 +42,10 @@
     "name": "人生四色湯 4color",
     "alternateName": "Life in Four Colors",
     "url": "https://tom77777tw-dotcom.github.io/4color/",
-    "inLanguage": "zh-Hant",
+    "inLanguage": ["zh-Hant", "en"],
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "All",
-    "description": "用 12 道生活情境題認識你的 DISC 四色行為偏好與雙色風味配方，探索學生校園、婚姻關係、職場生活與熟齡生活指南。",
+    "description": "用 12 道生活情境題認識你的 DISC 四色行為偏好與雙色風味配方，支援繁體中文與英文切換，探索學生校園、婚姻關係、職場生活與熟齡生活指南。",
     "author": {
       "@type": "Person",
       "name": "Tom Chen"
@@ -60,13 +61,17 @@
           <img id="brandLogoImg" class="brand-logo" src="assets/logo-192.png" alt="人生四色湯 4color 標誌" width="46" height="46">
         </span>
         <span class="brand-text">
-          <span class="brand-title">人生四色湯 <span class="brand-code">4color</span></span>
-          <span class="brand-sub">LIFE IN FOUR COLORS · DISC</span>
+          <span class="brand-title"><span id="brandNameText">人生四色湯</span> <span class="brand-code">4color</span></span>
+          <span class="brand-sub" id="brandSubText">LIFE IN FOUR COLORS · DISC</span>
         </span>
       </a>
-      <nav class="head-nav" aria-label="網站資訊與聲明">
-        <button type="button" class="quiet quiet-link" data-open-legal="copyright">版權宣告</button>
-        <button type="button" class="quiet quiet-link" data-open-legal="disclaimer">免責聲明</button>
+      <nav class="head-nav" aria-label="網站資訊與語言切換">
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="切換語言 / Switch language">
+          <button type="button" class="lang-opt active" data-lang="zh" aria-pressed="true">中</button>
+          <button type="button" class="lang-opt" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="quiet quiet-link" id="navCopyright" data-open-legal="copyright">版權宣告</button>
+        <button type="button" class="quiet quiet-link" id="navDisclaimer" data-open-legal="disclaimer">免責聲明</button>
         <button type="button" class="quiet" id="aboutBtn" data-open-legal="about">關於</button>
       </nav>
     </div>
@@ -93,9 +98,9 @@
     <noscript>
       <div class="wrap">
         <section class="noscript-card">
-          <h1>人生四色湯 4color 需要啟用 JavaScript</h1>
+          <h1>人生四色湯 4color 需要啟用 JavaScript / JavaScript Required</h1>
           <p>本測驗的 12 題情境互動、四色雷達圖計算與報告卡片產生皆在你的瀏覽器本機執行，因此需要開啟 JavaScript 才能運作。</p>
-          <p>請在瀏覽器設定中啟用 JavaScript 後重新整理本頁，或先閱讀 <a href="privacy.html" class="inline-legal-btn">隱私權與資料處理說明</a>。</p>
+          <p>Please enable JavaScript in your browser and reload this page to take the Life in Four Colors (4color) DISC reflection quiz, or read our <a href="privacy.html" class="inline-legal-btn">Privacy Policy / 隱私權說明</a>.</p>
           <p><strong>© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）</strong></p>
         </section>
       </div>
@@ -108,21 +113,21 @@
         <div class="footer-brand-row">
           <img class="footer-logo" src="assets/logo-192.png" alt="" aria-hidden="true" width="38" height="38">
           <div class="footer-brand">
-            <strong>人生四色湯 4color｜DISC 生活行為探索指南</strong>
-            <span>作答與計分在本機完成；除非你主動分享，否則不會送出。</span>
+            <strong id="footerTitle">人生四色湯 4color｜DISC 生活行為探索指南</strong>
+            <span id="footerPrivacy">作答與計分在本機完成；除非你主動分享，否則不會送出。</span>
           </div>
         </div>
         <div class="footer-links" aria-label="頁尾法律與資料管理連結">
-          <button type="button" data-open-legal="about">關於測驗</button>
-          <a href="privacy.html">隱私權政策</a>
-          <button type="button" data-open-legal="copyright">版權宣告</button>
-          <button type="button" data-open-legal="disclaimer">免責聲明</button>
+          <button type="button" id="footerAbout" data-open-legal="about">關於測驗</button>
+          <a id="footerPrivacyLink" href="privacy.html">隱私權政策</a>
+          <button type="button" id="footerCopyrightBtn" data-open-legal="copyright">版權宣告</button>
+          <button type="button" id="footerDisclaimerBtn" data-open-legal="disclaimer">免責聲明</button>
           <button type="button" class="footer-clear-btn" id="clearLocalDataBtn">清除本機暫存紀錄</button>
         </div>
       </div>
       <div class="footer-legal">
-        <span class="footer-copyright">© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）</span>
-        <span>免責聲明：本網站為自編自我探索工具，非標準化心理測驗或醫療／臨床診斷，不應作為重大決策之唯一依據。</span>
+        <span class="footer-copyright" id="footerCopyright">© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen（All Rights Reserved.）</span>
+        <span id="footerDisclaimer">免責聲明：本網站為自編自我探索工具，非標準化心理測驗或醫療／臨床診斷，不應作為重大決策之唯一依據。</span>
       </div>
     </div>
   </footer>
@@ -134,13 +139,13 @@
         <button type="button" class="dialog-close" id="closeDialogX" aria-label="關閉視窗">×</button>
       </div>
       <div class="dialog-tabs" role="tablist" aria-label="資訊分頁">
-        <button type="button" class="dialog-tab active" role="tab" aria-selected="true" data-legal-tab="about">關於測驗</button>
-        <button type="button" class="dialog-tab" role="tab" aria-selected="false" data-legal-tab="copyright">版權宣告</button>
-        <button type="button" class="dialog-tab" role="tab" aria-selected="false" data-legal-tab="disclaimer">免責聲明</button>
+        <button type="button" class="dialog-tab active" role="tab" aria-selected="true" id="dialogTabAbout" data-legal-tab="about">關於測驗</button>
+        <button type="button" class="dialog-tab" role="tab" aria-selected="false" id="dialogTabCopyright" data-legal-tab="copyright">版權宣告</button>
+        <button type="button" class="dialog-tab" role="tab" aria-selected="false" id="dialogTabDisclaimer" data-legal-tab="disclaimer">免責聲明</button>
       </div>
       <div class="dialog-body" id="dialogBody"></div>
       <div class="dialog-foot">
-        <small>© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen</small>
+        <small id="dialogFootCopy">© 2026 人生四色湯 4color · 版權所有 開發者 Tom Chen</small>
         <button type="button" class="primary" id="closeDialogBtn">了解了</button>
       </div>
     </div>
@@ -149,6 +154,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
