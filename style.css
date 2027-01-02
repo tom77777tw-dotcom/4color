@@ -2101,6 +2101,25 @@ html[lang="en"] .gender-options {
   border-bottom-color: var(--primary);
 }
 
+.footer-links .footer-tom-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--primary-ink);
+  background: var(--primary-soft);
+  border: 1px solid rgba(21, 85, 70, 0.28);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.footer-links .footer-tom-link:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
 .footer-links .footer-clear-btn {
   color: var(--danger-ink);
   border: 1px solid rgba(217, 90, 73, 0.38);
